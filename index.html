@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>《材料热力学与动力学》极简冲刺手册</title>
+<style>
+  :root {
+    --bg: #F5F7FA;
+    --surface: #FFFFFF;
+    --surface-2: #F0F4FA;
+    --text: #1E293B;
+    --muted: #64748B;
+    --primary: #1D4ED8;
+    --primary-soft: #EFF6FF;
+    --accent: #D97706;
+    --accent-soft: #FFFBEB;
+    --ok: #15803D;
+    --ok-soft: #F0FDF4;
+    --err: #DC2626;
+    --err-soft: #FEF2F2;
+    --border: #E2E8F0;
+    --radius: 16px;
+    --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    --font-size: 16px;
+  }
+  [data-theme="sepia"] {
+    --bg: #F6F1E7; --surface: #FFFDF8; --surface-2: #EFE8D8;
+    --text: #2E261C; --muted: #706250; --border: #E2D8C5;
+    --primary: #1E40AF; --primary-soft: #E8EFFA;
+  }
+  [data-theme="dark"] {
+    --bg: #0F172A; --surface: #1E293B; --surface-2: #273549;
+    --text: #F1F5F9; --muted: #94A3B8; --border: #334155;
+    --primary: #60A5FA; --primary-soft: rgba(96,165,250,0.14);
+    --accent: #FBBF24; --accent-soft: rgba(251,191,36,0.12);
+    --ok: #4ADE80; --ok-soft: rgba(74,222,128,0.12);
+    --err: #F87171; --err-soft: rgba(248,113,113,0.12);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: var(--font-size); line-height: 1.7;
+  }
+  /* Topbar */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  [data-theme="dark"] .topbar { background: rgba(15,23,42,0.92); }
+  [data-theme="sepia"] .topbar { background: rgba(246,241,231,0.94); }
+  .brand { font-weight: 800; font-size: 1.02rem; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+  .brand small { font-weight: 600; font-size: 0.78rem; color: var(--muted); }
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tbtn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; transition: 0.15s;
+  }
+  .tbtn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Main Container */
+  .wrap { max-width: 820px; margin: 0 auto; padding: 16px 14px 96px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Clean Card */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title { margin: 0 0 10px; font-size: 1.12rem; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
+  .tag-red { background: var(--err-soft); color: var(--err); }
+  .tag-ok { background: var(--ok-soft); color: var(--ok); }
+  .tag-amber { background: var(--accent-soft); color: var(--accent); }
+
+  /* Roadmap Grid */
+  .hero {
+    background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%);
+    color: #fff; border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 1.32rem; }
+  .hero p { margin: 0; font-size: 0.9rem; opacity: 0.92; }
+  .road-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .road-card {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 15px 16px; cursor: pointer; transition: 0.15s;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .road-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(29,78,216,0.1); }
+  .road-card.done { border-color: var(--ok); background: var(--ok-soft); }
+  .road-top { display: flex; justify-content: space-between; align-items: center; }
+  .road-title { font-size: 1.02rem; font-weight: 800; margin: 2px 0; }
+  .road-sub { font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+  .road-go { font-size: 0.82rem; font-weight: 700; color: var(--primary); }
+
+  /* Topic Switcher Bar (One topic at a time!) */
+  .topic-bar {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .topic-bar::-webkit-scrollbar { display: none; }
+  .tpill {
+    flex: 0 0 auto; border: 1.5px solid var(--border); background: var(--surface);
+    color: var(--text); border-radius: 999px; padding: 8px 14px;
+    font-size: 0.86rem; font-weight: 700; cursor: pointer;
+  }
+  .tpill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .topic-view { display: none; }
+  .topic-view.active { display: block; }
+
+  /* 3-Block Minimalist Study Layout */
+  .plain-box {
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 12px 15px; margin: 12px 0; font-size: 0.94rem;
+  }
+  .plain-box b.lead { color: #B45309; display: block; margin-bottom: 4px; font-size: 0.95rem; }
+  [data-theme="dark"] .plain-box b.lead { color: #FBBF24; }
+  .copy-box {
+    background: var(--ok-soft); border-left: 4px solid var(--ok);
+    border-radius: 10px; padding: 12px 15px; margin: 12px 0; font-size: 0.93rem;
+  }
+  .copy-box b.lead { color: var(--ok); display: block; margin-bottom: 4px; }
+  .howto-box {
+    background: var(--surface-2); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; margin: 12px 0; font-size: 0.92rem;
+  }
+  .howto-box .ht-title { font-weight: 800; color: var(--primary); margin-bottom: 8px; font-size: 0.96rem; }
+  .ht-step { margin-bottom: 10px; padding-left: 10px; border-left: 3px solid var(--primary); }
+  .ht-step:last-child { margin-bottom: 0; }
+  .ht-step b.st { color: var(--text); display: block; margin-bottom: 2px; }
+  .svg-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin: 12px 0; text-align: center;
+  }
+  .svg-cap { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+  .svg-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+  /* Interactive Widget Controls inside Study Cards */
+  .sim-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 10px; }
+  .sbtn {
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 5px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  }
+  .sbtn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .sim-note {
+    margin-top: 8px; padding: 9px 12px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 0.86rem; text-align: left; line-height: 1.55;
+  }
+
+  /* Math & Cloze */
+  .math {
+    background: var(--surface-2); border-radius: 10px; padding: 10px 14px; margin: 8px 0;
+    font-family: "Times New Roman", Georgia, serif; font-size: 1.05rem; text-align: center;
+    overflow-x: auto;
+  }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; line-height: 1.1; font-family: "Times New Roman", Georgia, serif; }
+  .fn { border-bottom: 1.3px solid currentColor; padding: 0 3px 2px; font-size: 0.92em; }
+  .fd { padding: 2px 3px 0; font-size: 0.92em; }
+  .pderiv { display: inline-flex; align-items: center; vertical-align: middle; font-family: "Times New Roman", Georgia, serif; margin: 0 2px; white-space: nowrap; }
+  .pderiv .par { font-size: 1.65em; font-weight: 300; line-height: 0.95; }
+  .pderiv .psub { align-self: flex-end; font-size: 0.74em; font-style: italic; margin-left: 1px; margin-bottom: -2px; }
+  .eq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 12px 0; }
+  .eq-card { border-radius: 12px; padding: 12px 14px; border: 1.5px solid var(--border); background: var(--surface-2); }
+  .eq-card.blue { background: var(--primary-soft); border-color: #93C5FD; }
+  .eq-card.green { background: var(--ok-soft); border-color: #86EFAC; }
+  .eq-card.red { background: var(--err-soft); border-color: #FCA5A5; }
+  .eq-main { font-family: "Times New Roman", Georgia, serif; font-size: 1.12rem; font-weight: 800; margin-bottom: 8px; }
+  .eq-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0; font-size: 0.96rem; }
+  .eq-mx { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); font-size: 0.94rem; color: var(--err); font-weight: 700; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .fm-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .fm-item { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-family: "Times New Roman", Georgia, serif; font-size: 1.02rem; }
+  .kw {
+    font-weight: 700; color: var(--primary); background: var(--primary-soft);
+    padding: 0 5px; border-radius: 5px; transition: 0.15s;
+  }
+  body.cloze-mode .kw {
+    background: #CBD5E1; color: transparent; cursor: pointer; user-select: none;
+  }
+  body.cloze-mode .kw.revealed { background: var(--ok-soft); color: var(--ok); }
+
+  /* Nav footer inside each topic */
+  .topic-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+  .btn-main {
+    background: var(--primary); color: #fff; border: none; border-radius: 10px;
+    padding: 10px 16px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+  }
+  .btn-ghost {
+    background: var(--surface); color: var(--text); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 9px 15px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+  }
+  .btn-done.is-done { background: var(--ok); color: #fff; border-color: var(--ok); }
+
+  /* Mock Exam */
+  .mock-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 100%);
+    color: #fff; border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px;
+  }
+  .q-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  .q-title { font-weight: 800; color: var(--primary); margin-bottom: 8px; font-size: 1rem; }
+  .opt-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+  .opt-btn {
+    text-align: left; border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 10px; padding: 10px 13px; font-size: 0.9rem; cursor: pointer;
+  }
+  .opt-btn.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .opt-btn.correct { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--err); background: var(--err-soft); color: var(--err); }
+  .ans-panel {
+    display: none; margin-top: 12px; padding: 14px; border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--border); font-size: 0.9rem;
+  }
+  .ans-panel.show { display: block; }
+  .ans-fig {
+    background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px;
+    padding: 10px; margin: 10px 0; text-align: center;
+  }
+  [data-theme="dark"] .ans-fig { background: #F8FAFC; color: #1E293B; }
+  .ans-fig-cap { font-size: 0.8rem; font-weight: 800; color: #1D4ED8; margin-bottom: 6px; }
+  .draft {
+    width: 100%; min-height: 68px; margin: 10px 0; padding: 10px;
+    border-radius: 10px; border: 1.5px solid var(--border);
+    background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.9rem;
+  }
+  .score-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .spill {
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 4px 11px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  }
+  .spill.picked { background: var(--ok); color: #fff; border-color: var(--ok); }
+
+  /* Bottom Tabbar (Only 3 clean tabs!) */
+  .tabbar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+  }
+  [data-theme="dark"] .tabbar { background: rgba(15,23,42,0.95); }
+  .tab-btn {
+    border: none; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 0.78rem; font-weight: 700; padding: 4px 18px; cursor: pointer;
+  }
+  .tab-btn .ico { font-size: 1.25rem; }
+  .tab-btn.active { color: var(--primary); }
+
+  /* Compact 12-rule list */
+  .rule-list { margin: 0; padding-left: 20px; }
+  .rule-list li { margin-bottom: 8px; }
+
+  /* Print / GoodNotes PDF */
+  @media print {
+    .topbar, .tabbar, .topic-bar, .topic-nav, .sim-bar, .draft, .score-row, .no-print { display: none !important; }
+    .panel, .topic-view, .ans-panel { display: block !important; opacity: 1 !important; animation: none !important; }
+    body { background: #fff; color: #111; font-size: 13px; }
+    .wrap { max-width: 100%; padding: 0; }
+    .card, .q-card { break-inside: avoid; box-shadow: none; border: 1px solid #cbd5e1; margin-bottom: 12px; }
+    .hero, .mock-top { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">🔥 热力学极简冲刺 <small id="topProg">0/6 关已通关</small></div>
+  <div class="top-actions">
+    <button class="tbtn" id="btnCloze" onclick="toggleCloze()">🙈 挖空背诵</button>
+    <button class="tbtn" id="btnTheme" onclick="cycleTheme()">🌤 护眼</button>
+    <button class="tbtn" onclick="cycleFont()">Aa</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ==================== TAB 1: 冲刺路线（一目了然，不迷路） ==================== -->
+<section id="panel-home" class="panel active">
+  <div class="hero">
+    <h1>周五考试 · 6 关极简通关地图（100 分）</h1>
+    <p>别看厚 PPT 了！考卷结构完全明牌：<strong>选择 20 分 + 简答 4×15 分 + 开放 20 分</strong>。点下面任意一张卡片，<strong>每次只学 1 关</strong>，学完直接刷带图解析的模拟卷！</p>
+  </div>
+
+  <div class="road-grid">
+    <div class="road-card" id="rc-0" onclick="openTopic(0)">
+      <div class="road-top"><span class="tag tag-red">简答 ① · 15分</span><span id="st-0">○ 未通关</span></div>
+      <div class="road-title">1. 状态函数公式（P60）</div>
+      <div class="road-sub">4 个微分方程 + 麦克斯韦关系 + 特征函数 G(T,p) 换算，考场直接白送 15 分。</div>
+      <div class="road-go">进入第 1 关 →</div>
+    </div>
+
+    <div class="road-card" id="rc-1" onclick="openTopic(1)">
+      <div class="road-top"><span class="tag tag-red">简答 ② · 15分</span><span id="st-1">○ 未通关</span></div>
+      <div class="road-title">2. 二元微观组织演变</div>
+      <div class="road-sub">Pb-Sn 互动图 + 4 个圆圈画法 + 杠杆定律两把尺（组织尺 vs 相尺）+ 包晶。</div>
+      <div class="road-go">进入第 2 关 →</div>
+    </div>
+
+    <div class="road-card" id="rc-2" onclick="openTopic(2)">
+      <div class="road-top"><span class="tag tag-red">简答 ③ · 15分</span><span id="st-2">○ 未通关</span></div>
+      <div class="road-title">3. 三元等温截面</div>
+      <div class="road-sub">互动三角形图 + 空白三角形接触法则 + 结线杠杆 + 垂直截面大坑。</div>
+      <div class="road-go">进入第 3 关 →</div>
+    </div>
+
+    <div class="road-card" id="rc-3" onclick="openTopic(3)">
+      <div class="road-top"><span class="tag tag-red">简答 ④ · 15分</span><span id="st-3">○ 未通关</span></div>
+      <div class="road-title">4. 相图热力学计算</div>
+      <div class="road-sub">Al-Si 降温动画（照着相图画 G–x 曲线 3 步法）+ 3 个溶体自由能模型。</div>
+      <div class="road-go">进入第 4 关 →</div>
+    </div>
+
+    <div class="road-card" id="rc-4" onclick="openTopic(4)">
+      <div class="road-top"><span class="tag tag-ok">开放题 · 20分</span><span id="st-4">○ 未通关</span></div>
+      <div class="road-title">5. 20 分开放题万能模板</div>
+      <div class="road-sub">5 步答题骨架 + 直接背 2 个老师最爱案例（Al-Si-Mg 增材 + 4130 钢热锻）。</div>
+      <div class="road-go">进入第 5 关 →</div>
+    </div>
+
+    <div class="road-card" id="rc-5" onclick="openTopic(5)">
+      <div class="road-top"><span class="tag">选择题 · 20分</span><span id="st-5">○ 未通关</span></div>
+      <div class="road-title">6. 选择题 12 条保命铁律</div>
+      <div class="road-sub">把 291 页 PPT 浓缩成 12 句高频秒杀结论，开「挖空背诵」刷 2 遍稳拿 18 分。</div>
+      <div class="road-go">进入第 6 关 →</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+    <div>
+      <div style="font-weight:800;font-size:1rem;">📝 6 关过完？直接进「图解全真模拟考场」</div>
+      <div style="font-size:0.85rem;color:var(--muted);">2 套 100 分预测卷，<strong>每道大题题干 + 答题解析全部配有高清手绘标准图解</strong>！</div>
+    </div>
+    <button class="btn-main" onclick="switchTab('mock')">去刷带图模拟卷 →</button>
+  </div>
+</section>
+
+<!-- ==================== TAB 2: 逐关精讲（每次只显示 1 关，绝不眼花！） ==================== -->
+<section id="panel-study" class="panel">
+  <div class="topic-bar" id="topicBar">
+    <button class="tpill active" onclick="showTopic(0)">① 状态函数</button>
+    <button class="tpill" onclick="showTopic(1)">② 二元组织</button>
+    <button class="tpill" onclick="showTopic(2)">③ 三元截面</button>
+    <button class="tpill" onclick="showTopic(3)">④ 相图计算</button>
+    <button class="tpill" onclick="showTopic(4)">⑤ 开放题20分</button>
+    <button class="tpill" onclick="showTopic(5)">⑥ 选择12条</button>
+  </div>
+
+  <!-- TOPIC 0: 状态函数公式 -->
+  <div class="topic-view active" id="tv-0">
+    <div class="card">
+      <div class="card-title"><span>第 1 关 · 状态函数公式（教材 P60）</span><span class="tag tag-red">简答 ① · 15分</span></div>
+      <div class="plain-box">
+        <b class="lead">🗣️ 一句话说人话</b>
+        热力学其实就 4 个能量口袋（<i>U, H, F, G</i>）。考场不用死背几十个偏导，只要记住 <strong>1 句口诀</strong>：<strong>「UH 正 TdS，FG 负 SdT；V 负 p，p 正 V」</strong>，就能现场推出所有方程和麦克斯韦关系！
+      </div>
+
+      <div class="eq-grid">
+        <div class="eq-card blue">
+          <div class="eq-main" style="color:var(--primary);"><i>dU</i> = <i>TdS</i> − <i>pdV</i></div>
+          <div class="eq-row"><span><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂U</span><span class="fd">∂S</span></span><span class="par">)</span><span class="psub">V</span></span> = <i>T</i></span> <span><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂U</span><span class="fd">∂V</span></span><span class="par">)</span><span class="psub">S</span></span> = −<i>p</i></span></div>
+          <div class="eq-mx"><span>麦克斯韦：</span><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂T</span><span class="fd">∂V</span></span><span class="par">)</span><span class="psub">S</span></span> = −<span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂p</span><span class="fd">∂S</span></span><span class="par">)</span><span class="psub">V</span></span></div>
+        </div>
+
+        <div class="eq-card blue">
+          <div class="eq-main" style="color:var(--primary);"><i>dH</i> = <i>TdS</i> + <i>Vdp</i></div>
+          <div class="eq-row"><span><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂H</span><span class="fd">∂S</span></span><span class="par">)</span><span class="psub">p</span></span> = <i>T</i></span> <span><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂H</span><span class="fd">∂p</span></span><span class="par">)</span><span class="psub">S</span></span> = <i>V</i></span></div>
+          <div class="eq-mx"><span>麦克斯韦：</span><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂T</span><span class="fd">∂p</span></span><span class="par">)</span><span class="psub">S</span></span> = <span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂V</span><span class="fd">∂S</span></span><span class="par">)</span><span class="psub">p</span></span></div>
+        </div>
+
+        <div class="eq-card green">
+          <div class="eq-main" style="color:var(--ok);"><i>dF</i> = −<i>SdT</i> − <i>pdV</i></div>
+          <div class="eq-row"><span><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂F</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">V</span></span> = −<i>S</i></span> <span><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂F</span><span class="fd">∂V</span></span><span class="par">)</span><span class="psub">T</span></span> = −<i>p</i></span></div>
+          <div class="eq-mx"><span>麦克斯韦：</span><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂S</span><span class="fd">∂V</span></span><span class="par">)</span><span class="psub">T</span></span> = <span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂p</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">V</span></span></div>
+        </div>
+
+        <div class="eq-card red">
+          <div class="eq-main" style="color:var(--err);"><i>dG</i> = −<i>SdT</i> + <i>Vdp</i> <span class="tag tag-red" style="font-family:sans-serif;">★最爱考</span></div>
+          <div class="eq-row"><span><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">p</span></span> = −<i>S</i></span> <span><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂p</span></span><span class="par">)</span><span class="psub">T</span></span> = <i>V</i></span></div>
+          <div class="eq-mx"><span>麦克斯韦：</span>−<span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂S</span><span class="fd">∂p</span></span><span class="par">)</span><span class="psub">T</span></span> = <span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂V</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">p</span></span></div>
+        </div>
+      </div>
+
+      <div class="howto-box">
+        <div class="ht-title">🪜 考场手把手：这 15 分题怎么一步一步推出来？（不用死背！）</div>
+        <div class="ht-step">
+          <b class="st">第 1 步：怎么从 <i>dU</i> = <i>TdS</i> − <i>pdV</i> 推出另外 3 个方程？（全微分抵消法）</b>
+          • 推 <i>dH</i>：由 <i>H</i> = <i>U</i> + <i>pV</i> 两边求微分 ⇒ <i>dH</i> = <i>dU</i> + <i>pdV</i> + <i>Vdp</i> = (<i>TdS</i> − <i>pdV</i>) + <i>pdV</i> + <i>Vdp</i> ⇒ <b>−<i>pdV</i> 抵消</b> ⇒ <b><i>dH</i> = <i>TdS</i> + <i>Vdp</i></b>。<br>
+          • 推 <i>dF</i>：由 <i>F</i> = <i>U</i> − <i>TS</i> 求微分 ⇒ <i>dF</i> = (<i>TdS</i> − <i>pdV</i>) − <i>TdS</i> − <i>SdT</i> ⇒ <b><i>TdS</i> 抵消</b> ⇒ <b><i>dF</i> = −<i>SdT</i> − <i>pdV</i></b>。<br>
+          • 推 <i>dG</i>：由 <i>G</i> = <i>H</i> − <i>TS</i> 求微分 ⇒ <i>dG</i> = (<i>TdS</i> + <i>Vdp</i>) − <i>TdS</i> − <i>SdT</i> ⇒ <b><i>TdS</i> 抵消</b> ⇒ <b><i>dG</i> = −<i>SdT</i> + <i>Vdp</i></b>。
+        </div>
+        <div class="ht-step">
+          <b class="st">第 2 步：怎么从方程里一眼读出“偏导”和“麦克斯韦关系”？（盖住另一项 + 交叉求导）</b>
+          以 <b><i>dG</i> = −<i>SdT</i> + <i>Vdp</i></b> 为例：<br>
+          • <b>读偏导（想求谁的系数，就让另一个变量不变）</b>：令 <i>p</i> 不变（<i>dp</i>=0），两边除以 <i>dT</i> 得 <span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">p</span></span> = −<i>S</i>；令 <i>T</i> 不变（<i>dT</i>=0），两边除以 <i>dp</i> 得 <span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂p</span></span><span class="par">)</span><span class="psub">T</span></span> = <i>V</i>！<br>
+          • <b>写麦克斯韦（两个系数交叉对另一个变量求偏导相等）</b>：前面系数是 <b>−<i>S</i></b> 和 <b>+<i>V</i></b>，交叉对 <i>p</i> 和 <i>T</i> 求偏导画等号 ⇒ <b>−<span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂S</span><span class="fd">∂p</span></span><span class="par">)</span><span class="psub">T</span></span> = <span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂V</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">p</span></span></b>！
+        </div>
+        <div class="ht-step">
+          <b class="st">第 3 步：怎么用特征函数 <i>G</i>(<i>T</i>, <i>p</i>) 写出 <i>H, F, U</i>？（直接代入！）</b>
+          先写定义式，再把上面读出来的 <i>S</i> = −<span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">p</span></span> 和 <i>V</i> = <span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂p</span></span><span class="par">)</span><span class="psub">T</span></span> <b>直接代进去</b>就行！例如 <i>H</i> = <i>G</i> + <i>TS</i> = <i>G</i> − <i>T</i><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">p</span></span>。
+        </div>
+      </div>
+
+      <div class="copy-box">
+        <b class="lead">✍️ 考场照抄模板（按这 3 步写满 15 分）</b>
+        <strong>① 三个定义式：</strong><span class="kw"><i>H</i> = <i>U</i> + <i>pV</i></span>，<span class="kw"><i>F</i> = <i>U</i> − <i>TS</i></span>，<span class="kw"><i>G</i> = <i>H</i> − <i>TS</i> = <i>F</i> + <i>pV</i></span>。<br>
+        <strong>② 4 个基本方程推导：</strong>由第一、二定律可逆且无非体积功得 <span class="kw"><i>dU</i> = <i>TdS</i> − <i>pdV</i></span>；对 <i>H, F, G</i> 分别求全微分代入 <i>dU</i>，即得其余 3 个方程。<br>
+        <strong>③ 特征函数 <i>G</i>(<i>T</i>, <i>p</i>) 换算（必考压轴问）：</strong>
+        <div class="fm-list">
+          <div class="fm-item">• <span class="kw"><i>S</i> = −<span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">p</span></span></span> &nbsp;&nbsp;，&nbsp;&nbsp; <span class="kw"><i>V</i> = <span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂p</span></span><span class="par">)</span><span class="psub">T</span></span></span></div>
+          <div class="fm-item">• <span class="kw"><i>H</i> = <i>G</i> + <i>TS</i> = <i>G</i> − <i>T</i><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">p</span></span></span></div>
+          <div class="fm-item">• <span class="kw"><i>F</i> = <i>G</i> − <i>pV</i> = <i>G</i> − <i>p</i><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂p</span></span><span class="par">)</span><span class="psub">T</span></span></span></div>
+          <div class="fm-item">• <span class="kw"><i>U</i> = <i>G</i> − <i>T</i><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">p</span></span> − <i>p</i><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂p</span></span><span class="par">)</span><span class="psub">T</span></span></span></div>
+        </div>
+      </div>
+
+      <div class="topic-nav">
+        <button class="btn-ghost btn-done" id="md-0" onclick="toggleDone(0)">○ 标记第 1 关已通关</button>
+        <button class="btn-main" onclick="showTopic(1)">下一关：二元组织 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC 1: 二元微观组织 -->
+  <div class="topic-view" id="tv-1">
+    <div class="card">
+      <div class="card-title"><span>第 2 关 · 二元微观组织演变与杠杆定律</span><span class="tag tag-red">简答 ② · 15分</span></div>
+      <div class="plain-box">
+        <b class="lead">🗣️ 一句话说人话</b>
+        杠杆定律就是<strong>坐跷跷板（反比）</strong>：求<strong>左边相</strong>的含量 = <strong>右臂长度 ÷ 总长</strong>！<br>
+        记住防坑口诀：算<strong>「组织组成物（共晶体%）」</strong>卡 <strong>183℃ 共晶线</strong>；算<strong>「相组成物（α/β%）」</strong>卡 <strong>室温底线</strong>！
+      </div>
+
+      <div class="svg-box">
+        <div class="svg-cap">🎮 互动图 · 点击按钮切换两把杠杆尺（30%Sn 亚共晶合金）</div>
+        <div class="sim-bar">
+          <button class="sbtn active" id="pb0" onclick="setPb(0)">① 183℃ 组织杠杆尺（算共晶体%）</button>
+          <button class="sbtn" id="pb1" onclick="setPb(1)">② 室温相杠杆尺（算 α相 / β相%）</button>
+        </div>
+        <svg viewBox="0 0 560 220" xmlns="http://www.w3.org/2000/svg">
+          <rect x="42" y="16" width="270" height="170" fill="#FFFFFF" stroke="#334155" stroke-width="1.3"/>
+          <path d="M42,38 Q120,76 209,110 Q270,92 312,76" fill="none" stroke="#1D4ED8" stroke-width="2"/>
+          <line x1="93" y1="110" x2="305" y2="110" stroke="#DC2626" stroke-width="2"/>
+          <path d="M42,38 Q70,74 93,110" fill="none" stroke="#1D4ED8" stroke-width="1.5"/>
+          <path d="M312,76 Q309,93 305,110" fill="none" stroke="#1D4ED8" stroke-width="1.5"/>
+          <path d="M93,110 Q64,146 47,186" fill="none" stroke="#0891B2" stroke-width="1.5"/>
+          <path d="M305,110 Q307,148 309,186" fill="none" stroke="#0891B2" stroke-width="1.5"/>
+          <line x1="123" y1="16" x2="123" y2="186" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4,2"/>
+          <!-- Active Ruler Group -->
+          <g id="pbRuler0">
+            <line x1="93" y1="110" x2="123" y2="110" stroke="#15803D" stroke-width="5"/>
+            <line x1="123" y1="110" x2="209" y2="110" stroke="#D97706" stroke-width="5"/>
+            <circle cx="93" cy="110" r="4.5" fill="#15803D"/><circle cx="123" cy="110" r="5" fill="#1E293B"/><circle cx="209" cy="110" r="4.5" fill="#D97706"/>
+          </g>
+          <g id="pbRuler1" opacity="0">
+            <line x1="47" y1="186" x2="123" y2="186" stroke="#15803D" stroke-width="5"/>
+            <line x1="123" y1="186" x2="309" y2="186" stroke="#D97706" stroke-width="5"/>
+            <circle cx="47" cy="186" r="4.5" fill="#15803D"/><circle cx="123" cy="186" r="5" fill="#1E293B"/><circle cx="309" cy="186" r="4.5" fill="#D97706"/>
+          </g>
+          <text x="128" y="30" font-size="9.5" font-weight="800" fill="#D97706">30%Sn</text>
+          <text x="38" y="113" text-anchor="end" font-size="9" font-weight="700" fill="#DC2626">183℃</text>
+          <text x="93" y="125" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DC2626">m(19)</text>
+          <text x="209" y="125" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DC2626">e(61.9)</text>
+          <text x="47" y="201" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0891B2">f(2%)</text>
+          <text x="304" y="201" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0891B2">g(99%)</text>
+          <text x="175" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#0369A1">L</text>
+          <text x="190" y="156" text-anchor="middle" font-size="11" font-weight="800" fill="#1E293B">α + β</text>
+
+          <!-- Right: 4-Stage Microstructure Circles -->
+          <text x="442" y="20" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1D4ED8">考场必画：室温组织 4 步演变</text>
+          <circle cx="382" cy="64" r="30" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
+          <text x="382" y="68" text-anchor="middle" font-size="11" font-weight="800" fill="#1D4ED8">L</text>
+          <text x="382" y="106" text-anchor="middle" font-size="8.5" font-weight="700">① 纯液相 L</text>
+
+          <circle cx="496" cy="64" r="30" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
+          <ellipse cx="485" cy="57" rx="10" ry="7" fill="#fff" stroke="#1D4ED8"/>
+          <ellipse cx="508" cy="72" rx="10" ry="7" fill="#fff" stroke="#1D4ED8"/>
+          <text x="485" y="60" text-anchor="middle" font-size="8.5" font-weight="700">α</text>
+          <text x="508" y="75" text-anchor="middle" font-size="8.5" font-weight="700">α</text>
+          <text x="496" y="106" text-anchor="middle" font-size="8.5" font-weight="700">② L + 先共晶α</text>
+
+          <circle cx="382" cy="158" r="30" fill="#E2E8F0" stroke="#1D4ED8" stroke-width="1.5"/>
+          <line x1="355" y1="146" x2="409" y2="146" stroke="#64748B" stroke-width="1.2"/>
+          <line x1="352" y1="158" x2="412" y2="158" stroke="#64748B" stroke-width="1.2"/>
+          <line x1="355" y1="170" x2="409" y2="170" stroke="#64748B" stroke-width="1.2"/>
+          <ellipse cx="371" cy="151" rx="10" ry="7" fill="#fff" stroke="#1D4ED8"/>
+          <ellipse cx="394" cy="166" rx="10" ry="7" fill="#fff" stroke="#1D4ED8"/>
+          <text x="382" y="201" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DC2626">③ 183℃ 共晶层片</text>
+
+          <circle cx="496" cy="158" r="30" fill="#E2E8F0" stroke="#1D4ED8" stroke-width="1.5"/>
+          <line x1="469" y1="146" x2="523" y2="146" stroke="#64748B" stroke-width="1.2"/>
+          <line x1="466" y1="158" x2="526" y2="158" stroke="#64748B" stroke-width="1.2"/>
+          <line x1="469" y1="170" x2="523" y2="170" stroke="#64748B" stroke-width="1.2"/>
+          <ellipse cx="485" cy="151" rx="10" ry="7" fill="#fff" stroke="#1D4ED8"/>
+          <ellipse cx="508" cy="166" rx="10" ry="7" fill="#fff" stroke="#1D4ED8"/>
+          <circle cx="483" cy="150" r="1.6" fill="#DC2626"/><circle cx="488" cy="153" r="1.6" fill="#DC2626"/>
+          <circle cx="506" cy="165" r="1.6" fill="#DC2626"/><circle cx="511" cy="168" r="1.6" fill="#DC2626"/>
+          <text x="496" y="201" text-anchor="middle" font-size="8.5" font-weight="700" fill="#15803D">④ 室温 α+βⅡ+(α+β)</text>
+        </svg>
+        <div class="sim-note" id="pbNote"></div>
+      </div>
+
+      <div class="howto-box">
+        <div class="ht-title">🪜 考场手把手：拿到二元相图题，按这 3 步直接拿满分！</div>
+        <div class="ht-step">
+          <b class="st">第 1 步：在给定成分（如 30%Sn）画一条竖线，从上往下走，每穿过一条线就写一句话！</b>
+          ① 液相线以上：全是均匀液相 <i>L</i>；<br>
+          ② 穿过液相线进入 <i>L</i>+<i>α</i> 区：液相中开始析出块状<b>先共晶 <i>α</i></b>；<br>
+          ③ 撞到 <b>183℃ 共晶水平线</b>：剩下的液相成分刚好到达 61.9%，全部发生恒温共晶反应 <b><i>L</i><sub>e</sub> → (<i>α</i>+<i>β</i>)</b>（形成黑白层片状共晶体）；<br>
+          ④ 183℃ 降到室温：<i>α</i> 固溶度变小，在先共晶 <i>α</i> 内部析出点状<b>二次相 <i>β</i><sub>II</sub></b>。
+        </div>
+        <div class="ht-step">
+          <b class="st">第 2 步：4 个圆圈微观组织图怎么画？（照着抄就行）</b>
+          圈① 空圆写 <i>L</i> → 圈② 圆里画 2 个白椭圆写 <i>α</i> → 圈③ 把白椭圆外的背景全画满<b>平行条纹</b>（层片共晶体）→ 圈④ 在白椭圆里面点几个<b>小黑点</b>（二次相 <i>β</i><sub>II</sub>）。
+        </div>
+        <div class="ht-step">
+          <b class="st">第 3 步：杠杆定律计算绝不混淆的两把尺！（记住：算左边用右臂，算右边用左臂）</b>
+          • 题目问<b>「组织组成物（共晶体%）」</b>→ 卡 <b>183℃ 线</b>（左端 19 — 合金 30 — 右端 61.9）：共晶体在右边，所以分子用左臂 <b>(30−19) ÷ (61.9−19) = 25.64%</b>；<br>
+          • 题目问<b>「相组成物（<i>α</i> 相%）」</b>→ 卡 <b>室温底线</b>（左端 2 — 合金 30 — 右端 99）：<i>α</i> 在左边，所以分子用右臂 <b>(99−30) ÷ (99−2) = 71.13%</b>！
+        </div>
+      </div>
+
+      <div class="copy-box">
+        <b class="lead">✍️ 考场照抄模板</b>
+        <strong>① 室温组成物必分清：</strong>相组成物 = <span class="kw">α + β</span>；组织组成物 = <span class="kw">α + β<sub>II</sub> + (α+β)</span>。<br>
+        <strong>② 非平衡共晶三兄弟（任考 2 个）：</strong><span class="kw">伪共晶</span>（快冷入两液相线延长线下得全共晶）；<span class="kw">不平衡共晶</span>（端点外快冷固相线下移留少量液相）；<span class="kw">离异共晶</span>（共晶体极少，另一相被孤立在晶界）。<br>
+        <strong>③ 包晶核心（包心）组织：</strong><span class="kw">L<sub>b</sub> + α<sub>d</sub> ↔ β<sub>p</sub></span> 生成的 β 包围 α，阻碍固态扩散 → 残留未反应 α 核！
+      </div>
+
+      <div class="topic-nav">
+        <button class="btn-ghost" onclick="showTopic(0)">← 上一关</button>
+        <button class="btn-ghost btn-done" id="md-1" onclick="toggleDone(1)">○ 标记第 2 关已通关</button>
+        <button class="btn-main" onclick="showTopic(2)">下一关：三元截面 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC 2: 三元等温截面 -->
+  <div class="topic-view" id="tv-2">
+    <div class="card">
+      <div class="card-title"><span>第 3 关 · 三元等温截面</span><span class="tag tag-red">简答 ③ · 15分</span></div>
+      <div class="plain-box">
+        <b class="lead">🗣️ 一句话说人话</b>
+        三元相图是个立体三棱柱，<strong>横切一刀</strong>就是等温截面！<br>
+        看到<strong>空白三角形</strong> = <strong>三相区</strong>（3 条边连着 3 个画满细线的<strong>两相区</strong>，3 个尖角顶着 3 个<strong>单相区</strong>）。<strong>垂直截面绝对不能用杠杆定律！</strong>
+      </div>
+
+      <div class="svg-box">
+        <div class="svg-cap">🎮 互动图 · 点击切换三元等温截面 3 大考点</div>
+        <div class="sim-bar">
+          <button class="sbtn active" id="tr0" onclick="setTr(0)">① 读两条特殊线</button>
+          <button class="sbtn" id="tr1" onclick="setTr(1)">② 空白三角形接触法则</button>
+          <button class="sbtn" id="tr2" onclick="setTr(2)">③ 结线杠杆计算</button>
+        </div>
+        <svg viewBox="0 0 420 205" style="max-width:440px;" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="210,16 70,186 350,186" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+          <text x="210" y="12" text-anchor="middle" font-size="11" font-weight="800" fill="#1D4ED8">C (100%)</text>
+          <text x="58" y="194" text-anchor="middle" font-size="11" font-weight="800" fill="#1D4ED8">A</text>
+          <text x="362" y="194" text-anchor="middle" font-size="11" font-weight="800" fill="#1D4ED8">B</text>
+
+          <!-- Mode 0: Special lines -->
+          <g id="trG0">
+            <line x1="117" y1="129" x2="303" y2="129" stroke="#0284C7" stroke-width="2.4" stroke-dasharray="5,3"/>
+            <text x="309" y="133" font-size="9.5" font-weight="800" fill="#0284C7">平行AB：w_C相等</text>
+            <line x1="210" y1="16" x2="255" y2="186" stroke="#DC2626" stroke-width="2.4" stroke-dasharray="5,3"/>
+            <text x="255" y="74" font-size="9.5" font-weight="800" fill="#DC2626">过顶点C：A/B比相等</text>
+          </g>
+          <!-- Mode 1: Contact rule -->
+          <g id="trG1" opacity="0">
+            <path d="M178,56 Q210,74 242,56" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+            <path d="M100,150 Q126,162 132,186" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+            <path d="M320,150 Q294,162 288,186" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+            <polygon points="210,66 126,160 294,160" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.2"/>
+            <line x1="194" y1="62" x2="116" y2="155" stroke="#94A3B8"/><line x1="184" y1="59" x2="108" y2="152" stroke="#94A3B8"/>
+            <line x1="226" y1="62" x2="304" y2="155" stroke="#94A3B8"/><line x1="236" y1="59" x2="312" y2="152" stroke="#94A3B8"/>
+            <line x1="130" y1="171" x2="290" y2="171" stroke="#94A3B8"/><line x1="132" y1="179" x2="288" y2="179" stroke="#94A3B8"/>
+            <circle cx="210" cy="66" r="4" fill="#DC2626"/><circle cx="126" cy="160" r="4" fill="#DC2626"/><circle cx="294" cy="160" r="4" fill="#DC2626"/>
+            <text x="210" y="132" text-anchor="middle" font-size="11" font-weight="800" fill="#DC2626">空白三角形 = 三相区 (f=0)</text>
+            <text x="210" y="47" text-anchor="middle" font-size="9.5" font-weight="800" fill="#2563EB">单相区</text>
+            <text x="100" y="178" text-anchor="middle" font-size="9.5" font-weight="800" fill="#16A34A">单相</text>
+            <text x="320" y="178" text-anchor="middle" font-size="9.5" font-weight="800" fill="#D97706">单相</text>
+          </g>
+          <!-- Mode 2: Lever rule -->
+          <g id="trG2" opacity="0">
+            <line x1="142" y1="100" x2="278" y2="100" stroke="#94A3B8"/>
+            <line x1="126" y1="128" x2="294" y2="128" stroke="#DC2626" stroke-width="2.8"/>
+            <line x1="112" y1="154" x2="308" y2="154" stroke="#94A3B8"/>
+            <circle cx="126" cy="128" r="4.5" fill="#15803D"/>
+            <circle cx="210" cy="128" r="5" fill="#DC2626"/>
+            <circle cx="294" cy="128" r="4.5" fill="#0284C7"/>
+            <text x="126" y="118" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803D">m(α: 15%B)</text>
+            <text x="210" y="118" text-anchor="middle" font-size="10" font-weight="800" fill="#DC2626">O(35%B)</text>
+            <text x="294" y="118" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0284C7">n(L: 55%B)</text>
+          </g>
+        </svg>
+        <div class="sim-note" id="trNote"></div>
+      </div>
+
+      <div class="howto-box">
+        <div class="ht-title">🪜 考场手把手：拿到三元等温截面图，3 步秒杀！</div>
+        <div class="ht-step">
+          <b class="st">第 1 步：怎么标出图上所有未知相区？（先找空白三角形！）</b>
+          ① <b>空白三角形</b> = <b>三相区</b>（<i>f</i> = 0，三个顶点就是三个平衡相的固定成分）；<br>
+          ② 贴着空白三角形 <b>3 条边</b>、里面画满细线的 = <b>3 个两相区</b>（<i>f</i> = 1）；<br>
+          ③ 顶着空白三角形 <b>3 个尖角</b>的 = <b>3 个单相区</b>（<i>f</i> = 2）。
+        </div>
+        <div class="ht-step">
+          <b class="st">第 2 步：怎么算两相区合金点 O 的相含量？（两种给数法）</b>
+          过点 O 顺着所在的那根细线（共轭连线）找到两个端点 <i>m</i>(<i>α</i>) 和 <i>n</i>(<i>L</i>)：<br>
+          • <b>给百分比</b>（如 <i>α</i> 含 15%B，O 含 35%B，<i>L</i> 含 55%B）：求 <i>α</i> 用对端差 <b>(55−35) ÷ (55−15) = 50%</b>；<br>
+          • <b>给长度</b>（如 <i>mo</i> = 3 cm，<i>on</i> = 7 cm）：求 <i>α</i> 用对端长度 <b>7 ÷ (3+7) = 70%</b>！
+        </div>
+        <div class="ht-step">
+          <b class="st">第 3 步：只要题目问「垂直（变温）截面能不能用杠杆定律？」</b>
+          直接答<b>「不能！」</b>——因为两相共轭连线在立体空间里是<b>斜着</b>穿过去的，两端根本不落在垂直截面这张纸上，所以垂直截面只能<b>定性</b>看结晶过程和临界温度。
+        </div>
+      </div>
+
+      <div class="copy-box">
+        <b class="lead">✍️ 考场照抄模板</b>
+        <strong>① 三元相律：</strong>恒压三维 <span class="kw">f = 4 − P</span>（最多 4 相）；等温截面 <span class="kw">f = 3 − P</span>（三相区 f = 0）。<br>
+        <strong>② 相区接触法则：</strong>空间 <span class="kw">n = 3 − ΔP</span>，等温面降一维 <span class="kw">n′ = 2 − ΔP</span>（单-两、两-三线接触；单-三点接触）。<br>
+        <strong>③ 垂直截面为何不能用杠杆？</strong><span class="kw">因为两相共轭连线一般斜交而不落于垂直截面内</span>，只能定性看结晶过程和临界温度。
+      </div>
+
+      <div class="topic-nav">
+        <button class="btn-ghost" onclick="showTopic(1)">← 上一关</button>
+        <button class="btn-ghost btn-done" id="md-2" onclick="toggleDone(2)">○ 标记第 3 关已通关</button>
+        <button class="btn-main" onclick="showTopic(3)">下一关：相图计算 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC 3: 相图热力学计算 -->
+  <div class="topic-view" id="tv-3">
+    <div class="card">
+      <div class="card-title"><span>第 4 关 · 相图热力学计算（Al-Si 必考！）</span><span class="tag tag-red">简答 ④ · 15分</span></div>
+      <div class="plain-box">
+        <b class="lead">🗣️ 一句话说人话（照着相图画 G–x 曲线 3 步法）</b>
+        <strong>① 谁在最底下，就是谁最稳定！</strong>（高于熔点蓝液相低；低于熔点固相低）<br>
+        <strong>② 相图有两相区，就拿橙色直尺从底下托住两个碗（公切线 = 化学势相等）！</strong><br>
+        <strong>③ 共晶温度 850K = 一根直尺同时压住 3 个相；低于 850K = 蓝液相飘到直尺上面消失！</strong>
+      </div>
+
+      <div class="svg-box">
+        <div class="svg-cap">🎮 互动动画 · 点击降温，看 Al-Si 相图与右边 G–x 曲线实时联动！</div>
+        <div class="sim-bar">
+          <button class="sbtn active" id="al0" onclick="setAl(0)">1800K</button>
+          <button class="sbtn" id="al1" onclick="setAl(1)">1600K</button>
+          <button class="sbtn" id="al2" onclick="setAl(2)">1400K</button>
+          <button class="sbtn" id="al3" onclick="setAl(3)">900K</button>
+          <button class="sbtn" id="al4" onclick="setAl(4)">★850K共晶</button>
+          <button class="sbtn" id="al5" onclick="setAl(5)">800K</button>
+        </div>
+        <svg viewBox="0 0 580 210" xmlns="http://www.w3.org/2000/svg">
+          <!-- Left: Al-Si Phase Diagram -->
+          <rect x="34" y="20" width="190" height="160" fill="#FFFFFF" stroke="#334155" stroke-width="1.2"/>
+          <text x="129" y="13" text-anchor="middle" font-size="10" font-weight="800" fill="#1E293B">左：Al-Si 相图</text>
+          <path d="M34,117 L58,125 Q128,70 224,41" fill="none" stroke="#2563EB" stroke-width="2"/>
+          <line x1="37" y1="125" x2="224" y2="125" stroke="#DC2626" stroke-width="2"/>
+          <path d="M34,117 L37,125 L35,180" fill="none" stroke="#16A34A" stroke-width="1.5"/>
+          <line id="alLine" x1="34" y1="30" x2="224" y2="30" stroke="#EA580C" stroke-width="2.2" stroke-dasharray="4,2"/>
+          <text id="alLbl" x="220" y="27" text-anchor="end" font-size="9" font-weight="800" fill="#EA580C">1800K</text>
+          <text x="30" y="44" text-anchor="end" font-size="8" fill="#334155">1687</text>
+          <text x="30" y="128" text-anchor="end" font-size="8.5" font-weight="700" fill="#DC2626">850K</text>
+          <text x="104" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2563EB">LIQUID</text>
+          <text x="166" y="102" text-anchor="middle" font-size="9" font-weight="700" fill="#DC2626">L + Si</text>
+          <text x="132" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#16A34A">FCC(Al) + Si</text>
+          <text x="34" y="195" text-anchor="middle" font-size="9" font-weight="700">Al</text>
+          <text x="224" y="195" text-anchor="middle" font-size="9" font-weight="700">Si</text>
+
+          <!-- Right: Live Gm-x -->
+          <rect x="276" y="20" width="276" height="160" fill="#FFFFFF" stroke="#334155" stroke-width="1.2"/>
+          <text id="alTitle" x="414" y="13" text-anchor="middle" font-size="10" font-weight="800" fill="#1D4ED8">右：1800 K 自由能 G–x 曲线（越往下越稳定）</text>
+          <g font-size="8.5" font-weight="700">
+            <line x1="286" y1="31" x2="300" y2="31" stroke="#2563EB" stroke-width="2.4"/><text x="304" y="34" fill="#2563EB">蓝=液相L</text>
+            <line x1="364" y1="31" x2="378" y2="31" stroke="#16A34A" stroke-width="2.4"/><text x="382" y="34" fill="#16A34A">绿=固Al</text>
+            <line x1="440" y1="31" x2="454" y2="31" stroke="#DC2626" stroke-width="2.4"/><text x="458" y="34" fill="#DC2626">红=固Si</text>
+          </g>
+          <path id="alLiq" d="" fill="none" stroke="#2563EB" stroke-width="2.5"/>
+          <path id="alFcc" d="" fill="none" stroke="#16A34A" stroke-width="2.2"/>
+          <path id="alDia" d="" fill="none" stroke="#DC2626" stroke-width="2.2"/>
+          <line id="alTan1" x1="0" y1="0" x2="0" y2="0" stroke="#EA580C" stroke-width="2.6" stroke-dasharray="5,3" opacity="0"/>
+          <line id="alTan2" x1="0" y1="0" x2="0" y2="0" stroke="#EA580C" stroke-width="2.6" stroke-dasharray="5,3" opacity="0"/>
+          <circle id="alPt1" cx="0" cy="0" r="4.2" fill="#EA580C" opacity="0"/>
+          <circle id="alPt2" cx="0" cy="0" r="4.2" fill="#EA580C" opacity="0"/>
+          <circle id="alPt3" cx="0" cy="0" r="4.2" fill="#EA580C" opacity="0"/>
+          <text x="276" y="195" text-anchor="middle" font-size="9" font-weight="700">0% (纯Al)</text>
+          <text x="552" y="195" text-anchor="middle" font-size="9" font-weight="700">100% (纯Si)</text>
+        </svg>
+        <div class="sim-note" id="alNote"></div>
+      </div>
+
+      <div class="howto-box">
+        <div class="ht-title">🪜 考场手把手：照着 Al-Si 相图画 G–x 曲线的 3 步傻瓜画法！</div>
+        <div class="ht-step">
+          <b class="st">第 1 步：在相图对应温度处横着切一刀，先数清有几个相区！</b>
+          例如：1800K 只有 <code>L</code>；1600K 左 <code>L</code> 右 <code>L+Si</code>；900K 有 <code>Al | Al+L | L | L+Si</code>；850K 是共晶水平线；600K 只有 <code>Al+Si</code>（没液体了）。
+        </div>
+        <div class="ht-step">
+          <b class="st">第 2 步：比熔点！确定左右两端“谁画在下面”（越低越稳定）</b>
+          • <b>右端纯 Si（熔点 1687K）</b>：1800K 高于熔点 ⇒ <b>蓝线 L 更低</b>；降到 1600K 低于熔点 ⇒ <b>红线固 Si 掉到蓝线下面</b>！<br>
+          • <b>左端纯 Al（熔点 933K）</b>：高于 933K 时蓝线 L 更低；降到 900K 低于熔点 ⇒ <b>绿线固 Al 也掉到蓝线下面</b>！
+        </div>
+        <div class="ht-step">
+          <b class="st">第 3 步：画 U 形碗 + 搭公切线直尺！</b>
+          • 凡是相图有<b>两相区</b>，就拿直尺从底下托住对应的两条曲线（切点对齐相图边界）；<br>
+          • <b>850K 共晶温度</b>：让蓝碗底部刚好贴在绿、红的公切线上 ⇒ <b>一根公切线同时压住 3 个切点</b>；<br>
+          • <b>800K / 600K（低于共晶）</b>：相图里没有液体了 ⇒ 把蓝碗整体<b>画到公切线的上面去</b>（液相能量太高彻底消失）！
+        </div>
+      </div>
+
+      <div class="svg-box">
+        <div class="svg-cap">📖 课本封面同款补充 · 二元匀晶相图（α/β 或 Cu-Ni）上下对应 + 公切线截距 = 化学势！</div>
+        <svg viewBox="0 0 540 250" style="max-width:540px;" xmlns="http://www.w3.org/2000/svg">
+          <!-- Top: Isomorphous Phase Diagram -->
+          <rect x="48" y="12" width="230" height="96" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+          <path d="M48,96 Q142,46 278,20" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>
+          <path d="M48,96 Q168,58 278,20" fill="none" stroke="#DC2626" stroke-width="1.8"/>
+          <line x1="48" y1="54" x2="278" y2="54" stroke="#64748B" stroke-dasharray="3,2"/>
+          <text x="128" y="34" font-size="11" font-weight="800" fill="#1D4ED8">α (或液相 L)</text>
+          <text x="150" y="65" font-size="9.5" font-weight="800" fill="#1E293B">α+β</text>
+          <text x="218" y="88" font-size="11" font-weight="800" fill="#DC2626">β (或固相 S)</text>
+          <text x="34" y="62" font-size="10" font-weight="800">T ↑</text>
+
+          <!-- Vertical projection dashed lines connecting Top to Bottom -->
+          <line x1="142" y1="54" x2="142" y2="200" stroke="#EA580C" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <line x1="176" y1="54" x2="176" y2="205" stroke="#EA580C" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <circle cx="142" cy="54" r="3.4" fill="#DC2626"/>
+          <circle cx="176" cy="54" r="3.4" fill="#1D4ED8"/>
+
+          <!-- Bottom: Gm-x Curves & Common Tangent -->
+          <rect x="48" y="126" width="230" height="106" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+          <path d="M48,150 Q140,248 278,154" fill="none" stroke="#DC2626" stroke-width="2.2"/>
+          <path d="M48,136 Q180,256 278,172" fill="none" stroke="#1D4ED8" stroke-width="2.2"/>
+          <line x1="48" y1="188" x2="278" y2="218" stroke="#EA580C" stroke-width="2.4" stroke-dasharray="5,2"/>
+          <circle cx="48" cy="188" r="3.8" fill="#1E293B"/>
+          <circle cx="142" cy="200" r="4" fill="#DC2626"/>
+          <circle cx="176" cy="205" r="4" fill="#1D4ED8"/>
+          <circle cx="278" cy="218" r="3.8" fill="#1E293B"/>
+          <text x="64" y="178" font-size="10" font-weight="800" fill="#DC2626">α</text>
+          <text x="260" y="198" font-size="10" font-weight="800" fill="#1D4ED8">β</text>
+          <text x="53" y="203" font-size="9.5" font-weight="800" fill="#1E293B">μ_A^α = μ_A^β</text>
+          <text x="273" y="229" text-anchor="end" font-size="9.5" font-weight="800" fill="#1E293B">μ_B^α = μ_B^β</text>
+          <text x="24" y="182" font-size="10" font-weight="800">G_m ↑</text>
+          <text x="48" y="245" text-anchor="middle" font-size="10" font-weight="800">A</text>
+          <text x="163" y="245" text-anchor="middle" font-size="10" font-weight="800">x_B →</text>
+          <text x="278" y="245" text-anchor="middle" font-size="10" font-weight="800">B</text>
+
+          <!-- Right: 3-point Exam Explanation -->
+          <rect x="294" y="12" width="238" height="220" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
+          <text x="308" y="34" font-size="11" font-weight="800" fill="#B45309">考场画这张图必拿 3 个采分点：</text>
+          <text x="308" y="58" font-size="9.8" font-weight="800" fill="#1E293B">① 上下对齐画两根虚线：</text>
+          <text x="308" y="75" font-size="9.2" fill="#334155">上方两相区 α+β 的左右边界点，</text>
+          <text x="308" y="90" font-size="9.2" fill="#334155">垂直拉下来正好落到下方公切线的</text>
+          <text x="308" y="105" font-size="9.2" font-weight="700" fill="#EA580C">两个切点上！</text>
+          <text x="308" y="130" font-size="9.8" font-weight="800" fill="#1E293B">② 公切线左右延伸到纵轴：</text>
+          <text x="308" y="147" font-size="9.2" fill="#334155">左纵轴 (纯A) 截距 = μ_A^α = μ_A^β</text>
+          <text x="308" y="162" font-size="9.2" fill="#334155">右纵轴 (纯B) 截距 = μ_B^α = μ_B^β</text>
+          <text x="308" y="186" font-size="9.8" font-weight="800" fill="#DC2626">③ 降温移动规律（Cu-Ni 同理）：</text>
+          <text x="308" y="203" font-size="9.2" fill="#334155">高温全 α(液) → 中温双碗交错作公切线</text>
+          <text x="308" y="218" font-size="9.2" fill="#334155">→ 低温全 β(固)，两相区随降温右移！</text>
+        </svg>
+      </div>
+
+      <div class="copy-box">
+        <b class="lead">✍️ 考场照抄模板（溶体自由能三段式）</b>
+        <div class="math"><i>G<sub>m</sub></i> = <span class="kw">X<sub>A</sub><sup>0</sup>G<sub>A</sub> + X<sub>B</sub><sup>0</sup>G<sub>B</sub></span> + <span class="kw">RT(X<sub>A</sub>lnX<sub>A</sub> + X<sub>B</sub>lnX<sub>B</sub>)</span> + <span class="kw">ΔG<sup>E</sup></span></div>
+        • <strong>理想溶体：</strong><span class="kw">ΔG<sup>E</sup> = 0</span>；<br>
+        • <strong>正规溶体：</strong><span class="kw">ΔG<sup>E</sup> = I<sub>AB</sub>X<sub>A</sub>X<sub>B</sub></span>（<strong>I<sub>AB</sub> &lt; 0</strong> 异性相吸有序；<strong>I<sub>AB</sub> &gt; 0</strong> 同类抱团低温双拐点分相！）；<br>
+        • <strong>亚正规溶体（CALPHAD 核心）：</strong>用 <span class="kw">Redlich-Kister 多项式</span> 令 I<sub>AB</sub> 随温度和成分变化。
+      </div>
+
+      <div class="topic-nav">
+        <button class="btn-ghost" onclick="showTopic(2)">← 上一关</button>
+        <button class="btn-ghost btn-done" id="md-3" onclick="toggleDone(3)">○ 标记第 4 关已通关</button>
+        <button class="btn-main" onclick="showTopic(4)">下一关：20分开放题 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC 4: 开放题 20 分 -->
+  <div class="topic-view" id="tv-4">
+    <div class="card">
+      <div class="card-title"><span>第 5 关 · 20 分开放题万能 5 步模板</span><span class="tag tag-ok">开放题 · 20分</span></div>
+      <div class="plain-box">
+        <b class="lead">🗣️ 一句话说人话</b>
+        开放题无论怎么出，核心都是<strong>「怎么用热力学/相图软件（CALPHAD）设计材料工艺」</strong>。直接背下面 <strong>5 步骨架 + 2 个老师 PPT 原装案例</strong>，考场写满大半页稳拿 17+ 分！
+      </div>
+
+      <div class="copy-box">
+        <b class="lead">✍️ 考场 5 步万能高分骨架</b>
+        <strong>① 开篇立意（3分）：</strong>立足材料科学四面体（<span class="kw">成分/组织—工艺—性能—效能</span>），热力学指明<span class="kw">相平衡方向与限度</span>，动力学控制<span class="kw">扩散与相变速率</span>。<br>
+        <strong>② CALPHAD 原理优势（4分）：</strong>突破传统试错法高成本痛点；代表软件 <span class="kw">Thermo-Calc / Pandat</span>，基于<span class="kw">亚正规 Redlich-Kister + 双亚点阵模型</span>与<span class="kw">吉布斯自由能最小原理</span>计算多元相图。<br>
+        <strong>③ 甩 2 个老师原装案例（8分，直接背！）：</strong><br>
+        &nbsp;&nbsp;• <strong>案例 A（Al-Si-Mg 增材制造 ★老师研究方向）：</strong>用 <span class="kw">Scheil-Gulliver 非平衡凝固模型</span>预测快速凝固相析出顺序（FCC_A1→Si→Mg<sub>2</sub>Si）与偏析，指导成分优化和<span class="kw">均匀化退火</span>。<br>
+        &nbsp;&nbsp;• <strong>案例 B（4130 钢热锻温区）：</strong>计算相分数-温度曲线，锁定<span class="kw">单相奥氏体 FCC_A1 温区（800–1400℃）</span>——防高温液相<span class="kw">过烧</span>，防低温脆性碳化物（M<sub>23</sub>C<sub>6</sub>/Fe<sub>3</sub>C）<span class="kw">开裂</span>。<br>
+        <strong>④ 辩证反思（3分）：</strong>平衡相图<span class="kw">不含时间因素</span>，实际为非平衡过程，需结合 Scheil/扩散动力学修正，且遇未知新相需与<span class="kw">实验表征迭代校核</span>。<br>
+        <strong>⑤ 结尾升华（2分）：</strong>热力学指方向、动力学控过程、CALPHAD 提效率、实验做验证！
+      </div>
+
+      <div class="topic-nav">
+        <button class="btn-ghost" onclick="showTopic(3)">← 上一关</button>
+        <button class="btn-ghost btn-done" id="md-4" onclick="toggleDone(4)">○ 标记第 5 关已通关</button>
+        <button class="btn-main" onclick="showTopic(5)">下一关：选择12条 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC 5: 选择题 12 条保命铁律 -->
+  <div class="topic-view" id="tv-5">
+    <div class="card">
+      <div class="card-title"><span>第 6 关 · 选择题 12 条保命铁律</span><span class="tag">选择题 · 20分</span></div>
+      <div class="plain-box">
+        <b class="lead">🗣️ 使用方法</b>
+        点右上角 <strong>🙈 挖空背诵</strong>，把这 12 句话里的蓝色关键词刷 2 遍，选择题保底 18/20 分！
+      </div>
+      <ol class="rule-list">
+        <li><strong>热力学局限：</strong>宏观不究微观 → <span class="kw">统计热力学</span>；平衡不涉时间 → <span class="kw">非平衡热力学</span>；1849 年 <span class="kw">Lord Kelvin</span> 首次命名。</li>
+        <li><strong>广度 vs 强度：</strong><i>U,H,S,F,G,V</i> 为广度；<i>T,p</i>、<span class="kw">摩尔量、偏摩尔量、化学势</span>为强度；<span class="kw">Q、W 是过程函数</span>。</li>
+        <li><strong>理想气体与做功：</strong><i>U,H,C<sub>V</sub>,C<sub>p</sub></i> 仅是 <span class="kw">温度 T</span> 的函数；等温可逆膨胀对外做<span class="kw">最大功</span>；自由膨胀 <i>p<sub>e</sub></i>=0 ⇒ <i>W</i>=0。</li>
+        <li><strong>第三定律陷阱：</strong>仅适用于 0 K 时的 <span class="kw">完整晶体</span>（S=0），非晶态或不完整晶体有残余熵。</li>
+        <li><strong>相变与自发判据：</strong>恒温恒压无非膨胀功自发 <span class="kw">(dG) &lt; 0</span>；恒温恒压可逆相变 <span class="kw">ΔG = 0</span>。</li>
+        <li><strong>水的 p–T 相图：</strong>因冰密度小于水（<span class="kw">ΔV &lt; 0</span>），固液线 OC <span class="kw">向左倾斜</span>；过冷水线 OD 在冰升华线 OB <span class="kw">上方</span>。</li>
+        <li><strong>固溶体：</strong><span class="kw">晶体结构相同</span>是无限置换固溶必要条件；间隙固溶体<span class="kw">只能有限固溶</span>；C 在 <span class="kw">γ-Fe</span> 中溶解度更大。</li>
+        <li><strong>间隙相 vs 化合物：</strong><i>r</i><sub>非</sub>/<i>r</i><sub>金</sub> <span class="kw">≤ 0.59 简单间隙相</span>（VC）；<span class="kw">&gt; 0.59 复杂间隙化合物</span>（<span class="kw">Fe<sub>3</sub>C</span>）。</li>
+        <li><strong>电子化合物 &amp; Laves 相：</strong>e/a = <span class="kw">21/14(体)、21/13(复)、21/12(六)</span>；镁合金强化相 MgCu<sub>2</sub>/MgZn<sub>2</sub> 属 <span class="kw">Laves 拓扑密堆相</span>；Mg<sub>2</sub>Si 是<span class="kw">正常价化合物</span>（高硬大脆）。</li>
+        <li><strong>相图选材：</strong>铸造选<span class="kw">共晶成分</span>（流动性好、缩孔集中、热裂小）；消除枝晶偏析靠固相线以下 100–200℃ <span class="kw">均匀化退火</span>。</li>
+        <li><strong>三元相律与垂直截面：</strong>恒压三元最多 <span class="kw">4</span> 相；等温三相区 <span class="kw">f = 0</span>；垂直截面<span class="kw">不能用杠杆定律</span>。</li>
+        <li><strong>CALPHAD 与 SER：</strong>代表软件 <span class="kw">Thermo-Calc / Pandat</span>；SER 参考态为 <span class="kw">1 atm、298 K</span> 稳定相焓值为 0。</li>
+      </ol>
+      <div class="topic-nav">
+        <button class="btn-ghost" onclick="showTopic(4)">← 上一关</button>
+        <button class="btn-ghost btn-done" id="md-5" onclick="toggleDone(5)">○ 标记第 6 关已通关</button>
+        <button class="btn-main" onclick="switchTab('mock')">全部过完！去刷模拟卷 →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 3: 图解全真模拟（每道大题答案都有高清图！） ==================== -->
+<section id="panel-mock" class="panel">
+  <div class="mock-top">
+    <div>
+      <div style="font-size:1.12rem;font-weight:800;" id="mockTitle">📝 模拟预测卷一（全图解版 · 100分）</div>
+      <div style="font-size:0.84rem;opacity:0.9;">选择 20分 + 简答 4×15分 + 开放 20分 · <strong>每道大题答案均配手绘标准图解</strong></div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:1.15rem;font-weight:800;" id="scoreDisp">总分：-- / 100</div>
+      <div style="font-size:0.8rem;opacity:0.9;" id="scoreSub">选择：0/20 · 主观自评：0/80</div>
+    </div>
+  </div>
+
+  <div class="sim-bar no-print" style="justify-content:flex-start;margin-bottom:14px;">
+    <button class="sbtn active" id="setBtn1" onclick="switchSet(1)">📄 模拟卷一（核心必刷）</button>
+    <button class="sbtn" id="setBtn2" onclick="switchSet(2)">📄 模拟卷二（考前闭卷）</button>
+    <button class="sbtn" onclick="resetSet()">🔄 重置本卷</button>
+  </div>
+
+  <div id="quizMount"></div>
+</section>
+
+</main>
+
+<nav class="tabbar">
+  <button class="tab-btn active" id="tb-home" onclick="switchTab('home')"><span class="ico">🎯</span><span>冲刺路线</span></button>
+  <button class="tab-btn" id="tb-study" onclick="switchTab('study')"><span class="ico">📖</span><span>逐关精讲</span></button>
+  <button class="tab-btn" id="tb-mock" onclick="switchTab('mock')"><span class="ico">📝</span><span>图解模拟</span></button>
+</nav>
+
+<script>
+/* ===== Theme, Font, Cloze ===== */
+const THEMES = ['light','sepia','dark'];
+const TLABELS = { light:'🌤 护眼', sepia:'🌙 夜间', dark:'☀️ 白天' };
+let tIdx = Number(localStorage.getItem('mtd2_theme') || 0);
+const FONTS = [15, 16, 17.5, 19];
+let fIdx = Number(localStorage.getItem('mtd2_font') || 1);
+
+function applyTheme() {
+  const t = THEMES[tIdx % 3];
+  if (t === 'light') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('btnTheme').textContent = TLABELS[t];
+}
+function cycleTheme() { tIdx = (tIdx + 1) % 3; localStorage.setItem('mtd2_theme', tIdx); applyTheme(); }
+function applyFont() { document.documentElement.style.setProperty('--font-size', FONTS[fIdx % FONTS.length] + 'px'); }
+function cycleFont() { fIdx = (fIdx + 1) % FONTS.length; localStorage.setItem('mtd2_font', fIdx); applyFont(); }
+function toggleCloze() {
+  const on = document.body.classList.toggle('cloze-mode');
+  const b = document.getElementById('btnCloze');
+  b.classList.toggle('active', on);
+  b.textContent = on ? '👁 退出挖空' : '🙈 挖空背诵';
+  if (!on) document.querySelectorAll('.kw.revealed').forEach(e => e.classList.remove('revealed'));
+}
+document.addEventListener('click', e => {
+  if (!document.body.classList.contains('cloze-mode')) return;
+  const kw = e.target.closest('.kw');
+  if (kw) kw.classList.toggle('revealed');
+});
+
+/* ===== Navigation & Progress ===== */
+let doneSet = new Set(JSON.parse(localStorage.getItem('mtd2_done') || '[]'));
+
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tb-' + name).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function openTopic(idx) {
+  switchTab('study');
+  showTopic(idx);
+}
+function showTopic(idx) {
+  document.querySelectorAll('.topic-view').forEach((v, i) => v.classList.toggle('active', i === idx));
+  document.querySelectorAll('#topicBar .tpill').forEach((p, i) => p.classList.toggle('active', i === idx));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function toggleDone(idx) {
+  if (doneSet.has(idx)) doneSet.delete(idx); else doneSet.add(idx);
+  localStorage.setItem('mtd2_done', JSON.stringify([...doneSet]));
+  syncDone();
+}
+function syncDone() {
+  for (let i = 0; i < 6; i++) {
+    const ok = doneSet.has(i);
+    const rc = document.getElementById('rc-' + i);
+    const st = document.getElementById('st-' + i);
+    const md = document.getElementById('md-' + i);
+    if (rc) rc.classList.toggle('done', ok);
+    if (st) st.textContent = ok ? '✅ 已通关' : '○ 未通关';
+    if (md) { md.classList.toggle('is-done', ok); md.textContent = ok ? '✅ 本关已通关' : '○ 标记第 ' + (i+1) + ' 关已通关'; }
+  }
+  document.getElementById('topProg').textContent = doneSet.size + '/6 关已通关';
+}
+
+/* ===== Interactive Sim 1: Pb-Sn Lever ===== */
+function setPb(m) {
+  document.getElementById('pb0').classList.toggle('active', m === 0);
+  document.getElementById('pb1').classList.toggle('active', m === 1);
+  document.getElementById('pbRuler0').setAttribute('opacity', m === 0 ? 1 : 0);
+  document.getElementById('pbRuler1').setAttribute('opacity', m === 1 ? 1 : 0);
+  document.getElementById('pbNote').innerHTML = m === 0
+    ? '<strong>① 算「组织组成物（共晶体%）」→ 卡 183℃ 共晶线 (19 ~ 61.9)：</strong><br>共晶体在右边，分子取<strong>左臂绿段 (30−19)</strong> ⇒ <code>(30−19)/(61.9−19) = 25.64%</code>；先共晶 α = <code>74.36%</code>！'
+    : '<strong>② 算「相组成物（α相/β相%）」→ 卡室温底线 (2 ~ 99)：</strong><br>α 相在左边，分子取<strong>右臂橙段 (99−30)</strong> ⇒ <code>(99−30)/(99−2) = 71.13%</code>；β 相 = <code>28.87%</code>！';
+}
+
+/* ===== Interactive Sim 2: Ternary ===== */
+function setTr(m) {
+  [0,1,2].forEach(i => {
+    document.getElementById('tr'+i).classList.toggle('active', i === m);
+    document.getElementById('trG'+i).setAttribute('opacity', i === m ? 1 : 0);
+  });
+  const notes = [
+    '<strong>① 两条特殊直线：</strong>蓝线平行 AB ⇒ 相对顶点 <strong>C 含量处处相等</strong>；红线过顶点 C ⇒ 另两组元 <strong>A/B 比例处处相等</strong>。',
+    '<strong>② 接触法则（n′ = 2 − ΔP）：</strong>红框空白三角形是<strong>三相区</strong>，3 条边线接触 3 个画满细线的<strong>两相区</strong>，3 个红顶点点接触 3 个<strong>单相区</strong>！',
+    '<strong>③ 结线杠杆计算：</strong>求左侧 α 相含量 = <strong>右臂 (55−35) ÷ 总长 (55−15) = 50%</strong>；L 相 = 50%。'
+  ];
+  document.getElementById('trNote').innerHTML = notes[m];
+}
+
+/* ===== Interactive Sim 3: Al-Si G-x Animation (Physically Exact!) ===== */
+const AL_DATA = [
+  { T:'1800 K', y:30, liq:'M276,132 Q400,195 552,130', fcc:'M276,92 Q362,120 552,52', dia:'M276,42 L552,112', tans:[], pts:[],
+    note:'<strong>1800 K（高于纯 Si 熔点 1687 K）</strong>：蓝色液相线全程压在最底下 ⇒ 全都是液体，<strong>没有公切线</strong>！' },
+  { T:'1600 K', y:50, liq:'M276,134 Q400,186 552,118', fcc:'M276,104 Q362,126 552,58', dia:'M276,54 L552,140', tans:[[427,154,552,140]], pts:[[427,154],[552,140]],
+    note:'<strong>1600 K（低于纯 Si 熔点 1687 K）</strong>：最右侧红线(固Si)掉到蓝线下面！搭一根橙色公切线 ⇒ 右半边出现 <strong>L + Si 两相区</strong>。' },
+  { T:'1400 K', y:70, liq:'M276,132 Q400,180 552,108', fcc:'M276,110 Q362,130 552,62', dia:'M276,62 L552,150', tans:[[400,151,552,150]], pts:[[400,151],[552,150]],
+    note:'<strong>1400 K（继续降温）</strong>：红线更低，蓝色切点向左滑动 ⇒ <strong>L + Si 两相区变宽</strong>。' },
+  { T:'900 K', y:120, liq:'M276,126 Q352,168 552,94', fcc:'M276,136 Q302,152 452,62', dia:'M276,76 L552,146', tans:[[286,139,318,141],[358,141,552,146]], pts:[[286,139],[318,141],[358,141]],
+    note:'<strong>900 K（低于纯 Al 熔点 933 K）</strong>：左边绿线(固Al)也掉到蓝线下面！左右各搭一把橙色直尺（<strong>两条公切线</strong>）。' },
+  { T:'★850 K 共晶', y:125, liq:'M276,126 Q334,188 552,92', fcc:'M276,146 Q290,164 412,90', dia:'M276,82 L552,150', tans:[[284,150,552,150]], pts:[[284,150],[342,150],[552,150]],
+    note:'<strong style="color:#DC2626;">★ 850 K（共晶温度 T_E）</strong>：一根水平橙色直尺同时压住 <strong>绿(固Al) + 蓝(液L) + 红(固Si) 三个切点</strong> ⇒ 共晶三相平衡！' },
+  { T:'800 K', y:132, liq:'M276,104 Q334,154 552,72', fcc:'M276,150 Q290,168 412,96', dia:'M276,88 L552,154', tans:[[284,154,552,154]], pts:[[284,154],[552,154]],
+    note:'<strong>800 K / 600 K（低于共晶温度）</strong>：蓝色液相线飘到橙色直尺<strong>上方</strong>（液相彻底消失），底下只剩 <strong>固Al + 固Si</strong>！' }
+];
+function setAl(i) {
+  AL_DATA.forEach((_, k) => document.getElementById('al'+k).classList.toggle('active', k === i));
+  const d = AL_DATA[i];
+  document.getElementById('alLine').setAttribute('y1', d.y);
+  document.getElementById('alLine').setAttribute('y2', d.y);
+  document.getElementById('alLbl').setAttribute('y', d.y - 3);
+  document.getElementById('alLbl').textContent = d.T;
+  document.getElementById('alTitle').textContent = '右：' + d.T + ' 自由能 G–x 曲线（越往下越稳定）';
+  document.getElementById('alLiq').setAttribute('d', d.liq);
+  document.getElementById('alFcc').setAttribute('d', d.fcc);
+  document.getElementById('alDia').setAttribute('d', d.dia);
+  ['alTan1','alTan2'].forEach((id, k) => {
+    const el = document.getElementById(id);
+    if (d.tans[k]) { el.setAttribute('x1',d.tans[k][0]); el.setAttribute('y1',d.tans[k][1]); el.setAttribute('x2',d.tans[k][2]); el.setAttribute('y2',d.tans[k][3]); el.setAttribute('opacity',1); }
+    else el.setAttribute('opacity',0);
+  });
+  ['alPt1','alPt2','alPt3'].forEach((id, k) => {
+    const el = document.getElementById(id);
+    if (d.pts[k]) { el.setAttribute('cx',d.pts[k][0]); el.setAttribute('cy',d.pts[k][1]); el.setAttribute('opacity',1); }
+    else el.setAttribute('opacity',0);
+  });
+  document.getElementById('alNote').innerHTML = d.note;
+}
+
+/* ===== Two Complete 100-Point Mock Exams (100% Illustrated Question + Answer!) ===== */
+const MOCK_SETS = {
+  1: {
+    name: '📝 模拟预测卷一（核心必刷 · 全图解版）',
+    mc: [
+      { q: '1. 下列物理量中，全部属于<strong>状态函数</strong>且属于<strong>强度性质</strong>的是（ ）。',
+        opts: ['A. 温度 T、压力 p、热力学能 U', 'B. 温度 T、摩尔体积 V_m、化学势 μ_B', 'C. 焓 H、熵 S、Gibbs 自由能 G', 'D. 热量 Q、功 W、压力 p'],
+        ans: 1, exp: 'U/H/S/G 是广度性质；Q/W 是过程函数；摩尔量与化学势均为强度性质且是状态函数，选 B。' },
+      { q: '2. 一定量理想气体恒温经可逆与恒外压不可逆膨胀至同一终态，正确的是（ ）。',
+        opts: ['A. ΔU_可逆 = ΔU_不可逆 = 0，且对外做功 |W_可逆| > |W_不可逆|', 'B. ΔU_可逆 > ΔU_不可逆', 'C. ΔH_可逆 ≠ ΔH_不可逆', 'D. 自由膨胀时温度大幅下降'],
+        ans: 0, exp: '理想气体 U/H 仅是温度 T 的函数，恒温 ΔU=0；等温可逆膨胀对外做最大功，选 A。' },
+      { q: '3. 关于热力学四大定律，下列说法<strong>错误</strong>的是（ ）。',
+        opts: ['A. 第零定律定义温度', 'B. 第一定律是能量守恒', 'C. 第二定律引入熵指明自发方向', 'D. 第三定律表明 0 K 时非晶态与不完整晶体熵也为零'],
+        ans: 3, exp: '第三定律仅适用于 0 K 时的<strong>完整晶体</strong>，选 D。' },
+      { q: '4. 恒温、恒压且不做非膨胀功（W_f = 0）的封闭系统，自发判据是（ ）。',
+        opts: ['A. (dU) < 0', 'B. (dS) > 0', 'C. (dF) < 0', 'D. (dG) < 0'],
+        ans: 3, exp: '恒温恒压无非膨胀功对应 Gibbs 自由能判据 (dG)_{T,p,Wf=0} < 0，选 D。' },
+      { q: '5. 关于置换与间隙固溶体，说法正确的是（ ）。',
+        opts: ['A. 间隙固溶体可形成无限固溶体', 'B. 两组元晶体结构相同是形成无限置换固溶体的必要条件', 'C. 电负性差越大越易无限固溶', 'D. C 在 α-Fe 中溶解度大于 γ-Fe'],
+        ans: 1, exp: '间隙固溶体只能有限固溶；C 在 γ-Fe 中溶解度更大，选 B。' },
+      { q: '6. 关于中间相，下列说法正确的是（ ）。',
+        opts: ['A. r_非/r_金 ≤ 0.59 形成复杂间隙化合物 Fe3C', 'B. 电子化合物典型电子浓度 e/a 为 21/14、21/13、21/12', 'C. Mg2Si 属于 Laves 相', 'D. 正常价化合物塑性极高'],
+        ans: 1, exp: '≤0.59 为简单间隙相，>0.59 为复杂间隙化合物 Fe3C；Mg2Si 为正常价化合物高硬大脆，选 B。' },
+      { q: '7. 下列恒温转变中，属于<strong>包晶反应</strong>的是（ ）。',
+        opts: ['A. L_e ↔ α_m + β_n', 'B. L_b + α_d ↔ β_p', 'C. γ_a ↔ α_b + β_c', 'D. L_a ↔ δ_b + L_c'],
+        ans: 1, exp: '一液 + 一固 ↔ 另一固，选 B。' },
+      { q: '8. 从二元相图看铸造性能，流动性最好、缩孔集中、热裂倾向最小的是（ ）。',
+        opts: ['A. 宽液固温差的匀晶合金', 'B. 远离共晶点的亚共晶', 'C. 共晶成分合金', 'D. 包晶合金'],
+        ans: 2, exp: '共晶合金恒温凝固，液固温度间隔最小，选 C。' },
+      { q: '9. 恒压三元系最多共存相数，及等温截面三相区自由度分别为（ ）。',
+        opts: ['A. 3；1', 'B. 4；0', 'C. 4；1', 'D. 3；0'],
+        ans: 1, exp: '恒压 f=4−P ⇒ P_max=4；等温 f=3−P，P=3 ⇒ f=0，选 B。' },
+      { q: '10. 正规溶体 I_AB > 0 且低温（T > 0）时，G_m–X 曲线特征为（ ）。',
+        opts: ['A. 一条直线', 'B. 单纯下凹无限互溶', 'C. 出现两个拐点，倾向发生相分离', 'D. 升温分相区扩大'],
+        ans: 2, exp: 'I_AB > 0 同类抱团，低温现双拐点分相，升温熵增主导分相区缩小，选 C。' }
+    ],
+    essays: [
+      { title: '简答 1（状态函数公式 · 15分）', max: 15,
+        body: '① 写出 H、F、G 的定义式（3分）；<br>② 推导封闭、组成不变、无非体积功系统的四个热力学基本方程 dU、dH、dF、dG（6分）；<br>③ 由特征函数 <strong>G(T,p)</strong> 表示出 S、V、H、F、U（6分）。',
+        ans: '<strong>【图文标准答案】</strong><br>① 定义式（3分）：<i>H = U + pV</i>；<i>F = U − TS</i>；<i>G = H − TS = F + pV</i>。<br>② 推导（6分）：可逆无非体积功时 <i>dU = δQ<sub>r</sub> − pdV = TdS − pdV</i>；分别对 H、F、G 求全微分代入 dU，即得四大方程。<br>③ 特征函数 G(T,p) 换算（6分）：见下方换算流程图，直接把 S、V 代入定义式即可！',
+        ansFig: '<div class="ans-fig" style="text-align:left;"><div class="ans-fig-cap" style="text-align:center;">🎨 答案图解 · 四大方程与 G(T,p) 特征函数标准公式卡片</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;font-family:Times New Roman,serif;font-size:0.95rem;"><div style="background:#EFF6FF;border:1px solid #93C5FD;border-radius:8px;padding:8px 10px;"><b style="color:#1D4ED8;font-family:sans-serif;font-size:0.82rem;">① 四大基本微分方程</b><br><i>dU</i> = <i>TdS</i> − <i>pdV</i><br><i>dH</i> = <i>TdS</i> + <i>Vdp</i><br><i>dF</i> = −<i>SdT</i> − <i>pdV</i><br><b style="color:#DC2626;"><i>dG</i> = −<i>SdT</i> + <i>Vdp</i> ★</b></div><div style="background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;padding:8px 10px;"><b style="color:#DC2626;font-family:sans-serif;font-size:0.82rem;">② 先从 dG 提取 S 与 V</b><br><i>S</i> = −<span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">p</span></span><br style="margin-bottom:4px;"><i>V</i> = <span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂p</span></span><span class="par">)</span><span class="psub">T</span></span></div></div><div style="background:#FFFBEB;border:1px solid #FCD34D;border-radius:8px;padding:8px 12px;margin-top:8px;font-family:Times New Roman,serif;font-size:0.95rem;"><b style="color:#B45309;font-family:sans-serif;font-size:0.82rem;">③ 代回定义式得 H、F、U（考场直接照抄）：</b><div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:4px;align-items:center;"><span><i>H</i> = <i>G</i> − <i>T</i><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">p</span></span></span><span><i>F</i> = <i>G</i> − <i>p</i><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂p</span></span><span class="par">)</span><span class="psub">T</span></span></span><span><i>U</i> = <i>G</i> − <i>T</i><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">p</span></span> − <i>p</i><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂G</span><span class="fd">∂p</span></span><span class="par">)</span><span class="psub">T</span></span></span></div></div></div>' },
+
+      { title: '简答 2（二元微观组织演变 · 15分）', max: 15,
+        body: '根据下方 <strong>Pb-Sn 共晶相图</strong>（T<sub>e</sub>=183℃，m=19%，e=61.9%，n=97.5%，室温 f≈2%、g≈99%）：<br>① 分析 <strong>30%Sn 亚共晶合金</strong>平衡冷却过程及 4 阶段微观组织（6分）；<br>② 写出室温<strong>相组成物</strong>与<strong>组织组成物</strong>，并用杠杆定律分别计算含量（5分）；<br>③ 任选 2 种非平衡共晶组织简述形成条件（4分）。',
+        fig: '<div class="svg-box"><div class="svg-cap">题干附图 · Pb-Sn 共晶相图（已标 30%Sn 冷却线）</div><svg viewBox="0 0 380 195" style="max-width:400px;" xmlns="http://www.w3.org/2000/svg"><rect x="44" y="16" width="296" height="148" fill="#FFFFFF" stroke="#334155" stroke-width="1.3"/><path d="M44,34 Q126,70 227,100 Q296,82 340,68" fill="none" stroke="#1D4ED8" stroke-width="2"/><line x1="100" y1="100" x2="333" y2="100" stroke="#DC2626" stroke-width="2"/><path d="M44,34 Q74,68 100,100" fill="none" stroke="#1D4ED8" stroke-width="1.5"/><path d="M340,68 Q336,84 333,100" fill="none" stroke="#1D4ED8" stroke-width="1.5"/><path d="M100,100 Q68,132 50,164" fill="none" stroke="#0891B2" stroke-width="1.5"/><path d="M333,100 Q335,132 337,164" fill="none" stroke="#0891B2" stroke-width="1.5"/><line x1="133" y1="16" x2="133" y2="164" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4,2"/><text x="139" y="29" font-size="9.5" font-weight="800" fill="#D97706">30%Sn</text><text x="40" y="103" text-anchor="end" font-size="9" font-weight="700" fill="#DC2626">183℃</text><text x="100" y="114" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DC2626">m(19)</text><text x="227" y="114" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DC2626">e(61.9)</text><text x="320" y="114" text-anchor="middle" font-size="8" font-weight="700" fill="#DC2626">n(97.5)</text><text x="54" y="177" text-anchor="middle" font-size="8.5" fill="#0891B2">f(2%)</text><text x="330" y="177" text-anchor="middle" font-size="8.5" fill="#0891B2">g(99%)</text><text x="190" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#0369A1">L</text><text x="200" y="142" text-anchor="middle" font-size="11" font-weight="800">α + β</text><text x="44" y="190" text-anchor="middle" font-size="9.5" font-weight="700">Pb</text><text x="340" y="190" text-anchor="middle" font-size="9.5" font-weight="700">Sn</text></svg></div>',
+        ans: '<strong>【图文标准答案】</strong><br>① 冷却路径：L → L+α<sub>先</sub> → α<sub>先</sub>+(α+β) → 室温 <strong>α + β<sub>II</sub> + (α+β)</strong>（考卷照下方 4 圆圈画！）。<br>② 杠杆计算：组织组成物（卡 183℃）共晶体 = <strong>(30−19)/(61.9−19) = 25.64%</strong>，先共晶 α = 74.36%；相组成物（卡室温）w<sub>α</sub> = <strong>(99−30)/(99−2) = 71.13%</strong>，w<sub>β</sub> = 28.87%。<br>③ 非平衡组织：伪共晶（过冷入两液相线延长线下得全共晶）；不平衡共晶（端点外快冷固相线下移留少量液相）。',
+        ansFig: '<div class="ans-fig"><div class="ans-fig-cap">🎨 答案图解 · 4 阶段手绘组织圈 + 两把杠杆尺对照</div><svg viewBox="0 0 560 150" xmlns="http://www.w3.org/2000/svg"><circle cx="52" cy="48" r="28" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/><text x="52" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="#1D4ED8">L</text><text x="52" y="89" text-anchor="middle" font-size="8.5" font-weight="700">① t&gt;t₁: L</text><circle cx="144" cy="48" r="28" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/><ellipse cx="135" cy="42" rx="9" ry="6" fill="#fff" stroke="#1D4ED8"/><ellipse cx="154" cy="55" rx="9" ry="6" fill="#fff" stroke="#1D4ED8"/><text x="144" y="89" text-anchor="middle" font-size="8.5" font-weight="700">② L+先共晶α</text><circle cx="236" cy="48" r="28" fill="#E2E8F0" stroke="#1D4ED8" stroke-width="1.5"/><line x1="210" y1="38" x2="262" y2="38" stroke="#64748B"/><line x1="208" y1="48" x2="264" y2="48" stroke="#64748B"/><line x1="210" y1="58" x2="262" y2="58" stroke="#64748B"/><ellipse cx="227" cy="42" rx="9" ry="6" fill="#fff" stroke="#1D4ED8"/><ellipse cx="246" cy="55" rx="9" ry="6" fill="#fff" stroke="#1D4ED8"/><text x="236" y="89" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DC2626">③ 183℃ 共晶</text><circle cx="328" cy="48" r="28" fill="#E2E8F0" stroke="#1D4ED8" stroke-width="1.5"/><line x1="302" y1="38" x2="354" y2="38" stroke="#64748B"/><line x1="300" y1="48" x2="356" y2="48" stroke="#64748B"/><line x1="302" y1="58" x2="354" y2="58" stroke="#64748B"/><ellipse cx="319" cy="42" rx="9" ry="6" fill="#fff" stroke="#1D4ED8"/><ellipse cx="338" cy="55" rx="9" ry="6" fill="#fff" stroke="#1D4ED8"/><circle cx="319" cy="42" r="1.6" fill="#DC2626"/><circle cx="338" cy="55" r="1.6" fill="#DC2626"/><text x="328" y="89" text-anchor="middle" font-size="8.5" font-weight="700" fill="#15803D">④ 室温 α+βⅡ+(α+β)</text><rect x="378" y="14" width="174" height="122" rx="8" fill="#FFFBEB" stroke="#D97706"/><text x="465" y="34" text-anchor="middle" font-size="10" font-weight="800" fill="#B45309">两把杠杆尺算式</text><line x1="392" y1="54" x2="538" y2="54" stroke="#DC2626" stroke-width="2.5"/><circle cx="392" cy="54" r="3" fill="#15803D"/><circle cx="430" cy="54" r="3.5" fill="#1E293B"/><circle cx="538" cy="54" r="3" fill="#DC2626"/><text x="465" y="70" text-anchor="middle" font-size="8.8" font-weight="700">183℃尺：19 — 30 — 61.9</text><text x="465" y="84" text-anchor="middle" font-size="8.8" fill="#DC2626">共晶体=(30−19)/(61.9−19)=25.6%</text><line x1="392" y1="104" x2="538" y2="104" stroke="#15803D" stroke-width="2.5"/><circle cx="392" cy="104" r="3" fill="#15803D"/><circle cx="434" cy="104" r="3.5" fill="#1E293B"/><circle cx="538" cy="104" r="3" fill="#0891B2"/><text x="465" y="119" text-anchor="middle" font-size="8.8" font-weight="700">室温尺：2 — 30 — 99</text><text x="465" y="132" text-anchor="middle" font-size="8.8" fill="#15803D">w_α=(99−30)/(99−2)=71.1%</text></svg></div>' },
+
+      { title: '简答 3（三元等温截面 · 15分）', max: 15,
+        body: '参考下方 <strong>A-B-C 三元等温截面</strong>：<br>① 简述“平行于边”和“过顶点”两条直线的成分含义（3分）；<br>② 写出相区接触法则，说明等温截面单/两/三相区如何接触（4分）；<br>③ 图中合金 O(35%B) 在 L+α 区，两端 m(α,15%B)、n(L,55%B)，算 M<sub>α</sub>% 与 M<sub>L</sub>%（4分）；<br>④ 为什么垂直（变温）截面不能用杠杆定律？（4分）',
+        fig: '<div class="svg-box"><div class="svg-cap">题干附图 · 三元等温截面 L+α 两相区</div><svg viewBox="0 0 320 175" style="max-width:340px;" xmlns="http://www.w3.org/2000/svg"><polygon points="36,22 284,22 160,156" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/><text x="24" y="25" font-size="11" font-weight="800" fill="#DC2626">A</text><text x="294" y="25" font-size="11" font-weight="800" fill="#DC2626">C</text><text x="160" y="170" text-anchor="middle" font-size="11" font-weight="800" fill="#DC2626">B</text><path d="M118,22 Q138,74 188,126" fill="none" stroke="#0284C7" stroke-width="2"/><path d="M202,22 Q222,52 246,68" fill="none" stroke="#15803D" stroke-width="2"/><line x1="126" y1="42" x2="213" y2="37" stroke="#94A3B8"/><line x1="154" y1="90" x2="234" y2="61" stroke="#DC2626" stroke-width="2.2"/><circle cx="154" cy="90" r="3.5" fill="#0284C7"/><circle cx="194" cy="75.5" r="4" fill="#DC2626"/><circle cx="234" cy="61" r="3.5" fill="#15803D"/><text x="108" y="102" font-size="9" font-weight="700" fill="#0284C7">n(L,55%)</text><text x="196" y="90" font-size="9.5" font-weight="800" fill="#DC2626">O(35%)</text><text x="238" y="56" font-size="9" font-weight="700" fill="#15803D">m(α,15%)</text><text x="90" y="72" font-size="11" font-weight="800" fill="#0284C7">L</text><text x="256" y="38" font-size="11" font-weight="800" fill="#15803D">α</text></svg></div>',
+        ans: '<strong>【图文标准答案】</strong><br>① 平行于边 ⇒ <strong>相对顶点组元含量相等</strong>；过顶点 ⇒ <strong>另两组元含量之比相等</strong>。<br>② 空间 <strong>n = 3−ΔP</strong>，等温面 <strong>n′ = 2−ΔP</strong>：单-两、两-三线接触，单-三点接触。<br>③ 杠杆反比：<strong>M<sub>α</sub>% = (55−35)/(55−15) = 50%</strong>，<strong>M<sub>L</sub>% = 50%</strong>。<br>④ 垂直截面共轭连线斜交而不落于截面平面内，故不能用杠杆定律。',
+        ansFig: '<div class="ans-fig"><div class="ans-fig-cap">🎨 答案图解 · 结线杠杆反比拆解 + 垂直截面失效原因</div><svg viewBox="0 0 540 115" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="12" width="265" height="92" rx="8" fill="#F0FDF4" stroke="#15803D"/><text x="142" y="30" text-anchor="middle" font-size="10.5" font-weight="800" fill="#15803D">杠杆反比：求 α 用右臂 on！</text><line x1="36" y1="56" x2="142" y2="56" stroke="#15803D" stroke-width="4"/><line x1="142" y1="56" x2="248" y2="56" stroke="#0284C7" stroke-width="4"/><circle cx="36" cy="56" r="4" fill="#15803D"/><circle cx="142" cy="56" r="4.5" fill="#DC2626"/><circle cx="248" cy="56" r="4" fill="#0284C7"/><text x="36" y="72" text-anchor="middle" font-size="8.5" font-weight="700">m(α:15%)</text><text x="142" y="72" text-anchor="middle" font-size="8.5" font-weight="800" fill="#DC2626">O(35%)</text><text x="248" y="72" text-anchor="middle" font-size="8.5" font-weight="700">n(L:55%)</text><text x="142" y="94" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1E293B">M_α = (55−35)/(55−15) = 50%</text><rect x="290" y="12" width="240" height="92" rx="8" fill="#FEF2F2" stroke="#DC2626"/><text x="410" y="32" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">垂直截面为何不能用杠杆？</text><rect x="365" y="42" width="90" height="44" fill="#FFFFFF" stroke="#1D4ED8" stroke-dasharray="3,2"/><line x1="316" y1="74" x2="504" y2="52" stroke="#DC2626" stroke-width="2.5"/><circle cx="410" cy="63" r="3.5" fill="#DC2626"/><text x="410" y="98" text-anchor="middle" font-size="8.8" font-weight="700" fill="#991B1B">红结线斜穿竖直平面，两端不在纸上！</text></svg></div>' },
+
+      { title: '简答 4（Al-Si 相图热力学计算 · 15分）', max: 15,
+        body: '① 说明公切线法则的物理意义（4分）；<br>② 结合下方 <strong>Al-Si 相图</strong>，画出并说明 1800 / 1600 / 900 / 850(共晶) / 600 K 的 G<sub>m</sub>–x 曲线与公切线（7分）；<br>③ 写出亚正规溶体 Redlich-Kister 模型并说明为何替代正规溶体（4分）。',
+        fig: '<div class="svg-box"><div class="svg-cap">题干附图 · Al-Si 共晶相图（标 5 条温度线）</div><svg viewBox="0 0 360 185" style="max-width:380px;" xmlns="http://www.w3.org/2000/svg"><rect x="48" y="14" width="266" height="144" fill="#FFFFFF" stroke="#334155" stroke-width="1.3"/><line x1="48" y1="24" x2="314" y2="24" stroke="#94A3B8" stroke-dasharray="3,2"/><text x="318" y="27" font-size="8.5">1800K</text><line x1="48" y1="44" x2="314" y2="44" stroke="#94A3B8" stroke-dasharray="3,2"/><text x="318" y="47" font-size="8.5">1600K</text><line x1="48" y1="106" x2="314" y2="106" stroke="#94A3B8" stroke-dasharray="3,2"/><text x="318" y="109" font-size="8.5">900K</text><line x1="48" y1="138" x2="314" y2="138" stroke="#94A3B8" stroke-dasharray="3,2"/><text x="318" y="141" font-size="8.5">600K</text><path d="M48,103 L82,111 Q182,62 314,34" fill="none" stroke="#2563EB" stroke-width="2"/><line x1="53" y1="111" x2="314" y2="111" stroke="#DC2626" stroke-width="2.2"/><path d="M48,103 L53,111 L50,158" fill="none" stroke="#16A34A" stroke-width="1.5"/><text x="44" y="37" text-anchor="end" font-size="8.5">1687K</text><text x="44" y="114" text-anchor="end" font-size="8.5" font-weight="700" fill="#DC2626">850K</text><text x="150" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#2563EB">LIQUID</text><text x="230" y="90" text-anchor="middle" font-size="9.5" font-weight="700" fill="#DC2626">L + Si</text><text x="184" y="142" text-anchor="middle" font-size="10" font-weight="700" fill="#16A34A">FCC(Al) + Si</text><text x="48" y="174" text-anchor="middle" font-size="9.5" font-weight="700">Al</text><text x="314" y="174" text-anchor="middle" font-size="9.5" font-weight="700">Si</text></svg></div>',
+        ans: '<strong>【图文标准答案】</strong><br>① 公切线意义：两相平衡时体系总自由能 <i>G<sub>m</sub></i> 最低，等价于两相中各组元化学势相等（<strong>μ<sub>A</sub><sup>α</sup>=μ<sub>A</sub><sup>β</sup>，μ<sub>B</sub><sup>α</sup>=μ<sub>B</sub><sup>β</sup></strong>）。<br>② <strong>5 个温度考场标准画法（直接照下面 5 张小图画！）</strong>：1800K 全液 → 1600K 右切 Si → 900K 左右双切 → <strong>850K 三切点共线（共晶）</strong> → 600K 蓝液相飘上去消失！<br>③ 亚正规 R-K 模型令 I<sub>AB</sub> 随温度与成分变化，克服了正规溶体混合熵不合理、结合能为常数、忽略原子振动频率 3 大不足。',
+        ansFig: '<div class="ans-fig"><div class="ans-fig-cap">🎨 答案图解 · 考场直接照画这 5 张 Al-Si 自由能 G–x 曲线（蓝=L，绿=Al，红=Si，橙=公切线）</div><svg viewBox="0 0 580 128" xmlns="http://www.w3.org/2000/svg"><g transform="translate(6,16)"><rect width="106" height="86" fill="#F8FAFC" stroke="#94A3B8"/><text x="53" y="-4" text-anchor="middle" font-size="9" font-weight="800" fill="#1D4ED8">1800K (全L)</text><path d="M4,54 Q53,88 102,52" fill="none" stroke="#2563EB" stroke-width="2"/><path d="M4,34 Q38,48 102,16" fill="none" stroke="#16A34A" stroke-width="1.5"/><path d="M4,12 L102,42" fill="none" stroke="#DC2626" stroke-width="1.5"/><text x="53" y="100" text-anchor="middle" font-size="8" fill="#334155">蓝L全程最低</text></g><g transform="translate(121,16)"><rect width="106" height="86" fill="#F8FAFC" stroke="#94A3B8"/><text x="53" y="-4" text-anchor="middle" font-size="9" font-weight="800" fill="#1D4ED8">1600K (L|L+Si)</text><path d="M4,56 Q53,82 102,46" fill="none" stroke="#2563EB" stroke-width="2"/><path d="M4,38 Q38,50 102,20" fill="none" stroke="#16A34A" stroke-width="1.5"/><path d="M4,18 L102,60" fill="none" stroke="#DC2626" stroke-width="1.5"/><line x1="62" y1="67" x2="102" y2="60" stroke="#EA580C" stroke-width="2.2" stroke-dasharray="3,2"/><text x="53" y="100" text-anchor="middle" font-size="8" fill="#334155">右端红Si低于L</text></g><g transform="translate(236,16)"><rect width="106" height="86" fill="#F8FAFC" stroke="#94A3B8"/><text x="53" y="-4" text-anchor="middle" font-size="9" font-weight="800" fill="#1D4ED8">900K (双公切)</text><path d="M4,50 Q36,74 102,34" fill="none" stroke="#2563EB" stroke-width="2"/><path d="M4,58 Q18,68 74,20" fill="none" stroke="#16A34A" stroke-width="1.5"/><path d="M4,26 L102,64" fill="none" stroke="#DC2626" stroke-width="1.5"/><line x1="8" y1="60" x2="24" y2="61" stroke="#EA580C" stroke-width="2.2"/><line x1="40" y1="61" x2="102" y2="64" stroke="#EA580C" stroke-width="2.2" stroke-dasharray="3,2"/><text x="53" y="100" text-anchor="middle" font-size="8" fill="#334155">左右各搭一把尺</text></g><g transform="translate(351,16)"><rect width="106" height="86" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/><text x="53" y="-4" text-anchor="middle" font-size="9" font-weight="800" fill="#DC2626">★850K (共晶)</text><path d="M4,48 Q30,84 102,32" fill="none" stroke="#2563EB" stroke-width="2"/><path d="M4,62 Q14,72 64,34" fill="none" stroke="#16A34A" stroke-width="1.5"/><path d="M4,30 L102,65" fill="none" stroke="#DC2626" stroke-width="1.5"/><line x1="8" y1="65" x2="102" y2="65" stroke="#EA580C" stroke-width="2.4" stroke-dasharray="3,2"/><circle cx="10" cy="65" r="2.6" fill="#EA580C"/><circle cx="34" cy="65" r="2.6" fill="#EA580C"/><circle cx="102" cy="65" r="2.6" fill="#EA580C"/><text x="53" y="100" text-anchor="middle" font-size="8" font-weight="800" fill="#DC2626">三切点共一线！</text></g><g transform="translate(466,16)"><rect width="106" height="86" fill="#F8FAFC" stroke="#94A3B8"/><text x="53" y="-4" text-anchor="middle" font-size="9" font-weight="800" fill="#15803D">600K (全固)</text><path d="M4,32 Q30,62 102,20" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-dasharray="2,2"/><path d="M4,64 Q14,74 64,36" fill="none" stroke="#16A34A" stroke-width="1.8"/><path d="M4,34 L102,68" fill="none" stroke="#DC2626" stroke-width="1.8"/><line x1="8" y1="68" x2="102" y2="68" stroke="#EA580C" stroke-width="2.2" stroke-dasharray="3,2"/><text x="53" y="100" text-anchor="middle" font-size="8" fill="#15803D">蓝L飘上天消失</text></g></svg></div>' },
+
+      { title: '开放题（CALPHAD 工程应用 · 20分）', max: 20,
+        body: '结合《材料热力学与动力学》及 <strong>CALPHAD（Thermo-Calc / Pandat）</strong>，任选 <strong>2 个工程案例</strong>（如 Al-Si-Mg 增材制造、4130 钢热锻温区等），论述如何指导成分设计与工艺优化，并分析平衡相图局限与解决思路。',
+        ans: '<strong>【20分图文答题骨架】</strong>按下方 5 步流程图逐段展开，每段写 3~4 句即可稳拿 17–20 分！',
+        ansFig: '<div class="ans-fig"><div class="ans-fig-cap">🎨 答案图解 · 20 分开放题 5 步拿分流程图</div><svg viewBox="0 0 560 95" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="16" width="102" height="64" rx="8" fill="#EFF6FF" stroke="#1D4ED8"/><text x="55" y="36" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1D4ED8">① 立意 (3分)</text><text x="55" y="54" text-anchor="middle" font-size="8.2">材料四面体</text><text x="55" y="68" text-anchor="middle" font-size="8.2">热力学+动力学</text><rect x="116" y="16" width="104" height="64" rx="8" fill="#EFF6FF" stroke="#1D4ED8"/><text x="168" y="36" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1D4ED8">② CALPHAD(4分)</text><text x="168" y="54" text-anchor="middle" font-size="8.2">Thermo-Calc/Pandat</text><text x="168" y="68" text-anchor="middle" font-size="8.2">R-K+自由能最小</text><rect x="230" y="16" width="114" height="64" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6"/><text x="287" y="36" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803D">③ 2个案例 (8分)</text><text x="287" y="54" text-anchor="middle" font-size="8.2">Al-Si-Mg Scheil</text><text x="287" y="68" text-anchor="middle" font-size="8.2">4130钢 800-1400℃</text><rect x="354" y="16" width="102" height="64" rx="8" fill="#FFFBEB" stroke="#D97706"/><text x="405" y="36" text-anchor="middle" font-size="9.5" font-weight="800" fill="#B45309">④ 反思 (3分)</text><text x="405" y="54" text-anchor="middle" font-size="8.2">无时间/非平衡</text><text x="405" y="68" text-anchor="middle" font-size="8.2">退火+实验校核</text><rect x="466" y="16" width="90" height="64" rx="8" fill="#FEF2F2" stroke="#DC2626"/><text x="511" y="36" text-anchor="middle" font-size="9.5" font-weight="800" fill="#DC2626">⑤ 总结(2分)</text><text x="511" y="54" text-anchor="middle" font-size="8.2">计算+实验</text><text x="511" y="68" text-anchor="middle" font-size="8.2">高效闭环</text></svg></div>' }
+    ]
+  },
+  2: {
+    name: '📝 模拟预测卷二（考前闭卷 · 全图解版）',
+    mc: [
+      { q: '1. 1849 年首次使用 thermodynamics 一词的科学家是（ ）。', opts: ['A. Clausius', 'B. Lord Kelvin（开尔文）', 'C. Gibbs', 'D. Carnot'], ans: 1, exp: 'PPT P17：Lord Kelvin。' },
+      { q: '2. 经典热力学无法处理微观机制与时间演变，分别借助（ ）。', opts: ['A. 工程与化学热力学', 'B. 统计热力学；非平衡热力学', 'C. 物理化学；材料力学', 'D. 相律；杠杆定律'], ans: 1, exp: '宏观→统计热力学；平衡态→非平衡热力学，选 B。' },
+      { q: '3. 关于焓 H 的理解，<strong>错误</strong>的是（ ）。', opts: ['A. H=U+pV 是状态函数', 'B. 理想气体焓仅是温度函数', 'C. 任何过程都有确定 ΔH', 'D. 焓变在概念上等同于等压热效应 Q_p'], ans: 3, exp: '仅在恒压且 W_f=0 时数值上 ΔH=Q_p，概念不等同，选 D。' },
+      { q: '4. 恒温恒压可逆相变（如 100℃、1atm 水沸腾），系统 ΔG 为（ ）。', opts: ['A. >0', 'B. <0', 'C. =0', 'D. 无法确定'], ans: 2, exp: '恒温恒压可逆相变 ΔG=0，选 C。' },
+      { q: '5. 水的 p–T 相图中，过冷水介稳线 OD 位于冰升华线 OB 的（ ）。', opts: ['A. 上方（过冷水蒸气压大于冰）', 'B. 下方', 'C. 重合', 'D. 临界点右侧'], ans: 0, exp: '同温下过冷水蒸气压大于冰，OD 在 OB 上方，选 A。' },
+      { q: '6. 渗碳体 Fe<sub>3</sub>C 属于哪类中间相？（ ）', opts: ['A. 正常价化合物', 'B. 电子化合物', 'C. 间隙相(≤0.59)', 'D. 间隙化合物(>0.59)'], ans: 3, exp: 'r_非/r_金 > 0.59 结构复杂，属间隙化合物，选 D。' },
+      { q: '7. 镁合金重要强化相 MgCu<sub>2</sub>、MgZn<sub>2</sub> 属于（ ）。', opts: ['A. 无限置换固溶体', 'B. 间隙固溶体', 'C. 拉弗斯相（Laves 相）', 'D. 正常价化合物'], ans: 2, exp: 'MgCu2/MgZn2/MgNi2 属 Laves 拓扑密堆相，选 C。' },
+      { q: '8. 消除 Cu-Ni 合金铸态枝晶偏析最有效工艺是（ ）。', opts: ['A. 淬火', 'B. 固相线以下 100–200℃ 长时间均匀化退火', 'C. 重熔快冷', 'D. 低温时效'], ans: 1, exp: '长时间均匀化退火靠扩散消除偏析，选 B。' },
+      { q: '9. 关于三元垂直（变温）截面，正确的是（ ）。', opts: ['A. 两端必是纯组元', 'B. 可直接用杠杆定律', 'C. 只能定性看结晶过程和临界温度', 'D. 等同于等温截面'], ans: 2, exp: '垂直截面不能用杠杆定律，只能定性分析和找临界温度，选 C。' },
+      { q: '10. CALPHAD 国际通用纯元素参考态 SER 是指（ ）。', opts: ['A. 0 K、1 atm 焓为 0', 'B. 298 K、1 atm 稳定相焓为 0', 'C. 273 K 熵为 0', 'D. 熔点液相自由能为 0'], ans: 1, exp: 'SER：1 atm、298 K 稳定相焓值为 0，选 B。' }
+    ],
+    essays: [
+      { title: '简答 1（Gibbs 判据与 F(T,V) 换算 · 15分）', max: 15,
+        body: '① 推导恒温恒压无非膨胀功的 Gibbs 自由能判据 (dG)<sub>T,p,Wf=0</sub> ≤ 0（5分）；<br>② 由特征函数 <strong>F(T,V)</strong> 表示出 S、p、U、G（5分）；<br>③ 证明两相平衡时组元 B 的化学势相等 μ<sub>B</sub><sup>α</sup> = μ<sub>B</sub><sup>β</sup>（5分）。',
+        ans: '<strong>【图文标准答案】</strong><br>① 由 −δW ≤ −(dU−TdS)，代 δW=−pdV+δW<sub>f</sub> 得 −δW<sub>f</sub> ≤ −d(U+pV−TS) = −dG，故 W<sub>f</sub>=0 时 <strong>(dG) ≤ 0</strong>。<br>② 特征函数 <i>F</i>(<i>T</i>, <i>V</i>) 换算与两相化学势平衡证明见下方公式卡片！',
+        ansFig: '<div class="ans-fig" style="text-align:left;"><div class="ans-fig-cap" style="text-align:center;">🎨 答案图解 · F(T,V) 特征函数标准公式与两相平衡证明</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;font-family:Times New Roman,serif;font-size:0.95rem;"><div style="background:#F0FDF4;border:1px solid #86EFAC;border-radius:8px;padding:8px 10px;"><b style="color:#15803D;font-family:sans-serif;font-size:0.82rem;">由 dF = −SdT − pdV 提取：</b><div style="margin-top:4px;"><i>S</i> = −<span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂F</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">V</span></span> &nbsp;，&nbsp; <i>p</i> = −<span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂F</span><span class="fd">∂V</span></span><span class="par">)</span><span class="psub">T</span></span></div><div style="margin-top:4px;"><i>U</i> = <i>F</i> + <i>TS</i> = <i>F</i> − <i>T</i><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂F</span><span class="fd">∂T</span></span><span class="par">)</span><span class="psub">V</span></span></div><div style="margin-top:4px;"><i>G</i> = <i>F</i> + <i>pV</i> = <i>F</i> − <i>V</i><span class="pderiv"><span class="par">(</span><span class="frac"><span class="fn">∂F</span><span class="fd">∂V</span></span><span class="par">)</span><span class="psub">T</span></span></div></div><div style="background:#EFF6FF;border:1px solid #93C5FD;border-radius:8px;padding:8px 10px;"><b style="color:#1D4ED8;font-family:sans-serif;font-size:0.82rem;">两相平衡证明（3 步拿 5 分）</b><div style="margin-top:6px;">α 相 ⇄ 转移 <i>dn<sub>B</sub></i> ⇄ β 相</div><div style="margin-top:4px;"><i>dG</i> = (<i>μ<sub>B</sub><sup>α</sup></i> − <i>μ<sub>B</sub><sup>β</sup></i>) <i>dn<sub>B</sub><sup>α</sup></i> = 0</div><div style="margin-top:4px;color:#DC2626;font-weight:800;">⇒ <i>μ<sub>B</sub><sup>α</sup></i> = <i>μ<sub>B</sub><sup>β</sup></i> ！</div></div></div></div>' },
+
+      { title: '简答 2（包晶相图与包心组织 · 15分）', max: 15,
+        body: '参考下方二元包晶相图（L<sub>b</sub> + α<sub>d</sub> ↔ β<sub>p</sub>）：<br>① 写出 <strong>p 点</strong> 与 <strong>d~p 之间</strong> 合金的平衡冷却路径及室温组织组成物（8分）；<br>② 为何快冷时包晶反应难进行完全？形成的典型组织叫什么？（4分）；<br>③ 写出共析、包析、偏晶反应式（3分）。',
+        fig: '<div class="svg-box"><div class="svg-cap">题干附图 · 二元包晶相图（标 p 点与 d~p 成分线）</div><svg viewBox="0 0 340 165" style="max-width:360px;" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="12" width="272" height="126" fill="#FFFFFF" stroke="#334155" stroke-width="1.3"/><path d="M34,24 Q142,38 230,68 Q270,90 306,108" fill="none" stroke="#1D4ED8" stroke-width="2"/><line x1="84" y1="68" x2="230" y2="68" stroke="#DC2626" stroke-width="2"/><path d="M34,24 Q60,48 84,68" fill="none" stroke="#1D4ED8" stroke-width="1.5"/><path d="M188,68 Q242,90 306,108" fill="none" stroke="#1D4ED8" stroke-width="1.5"/><path d="M84,68 Q68,104 60,138" fill="none" stroke="#0891B2" stroke-width="1.5"/><path d="M188,68 Q206,104 220,138" fill="none" stroke="#0891B2" stroke-width="1.5"/><line x1="138" y1="14" x2="138" y2="138" stroke="#D97706" stroke-width="1.6" stroke-dasharray="4,2"/><line x1="188" y1="14" x2="188" y2="138" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4,2"/><text x="138" y="25" text-anchor="middle" font-size="8.5" font-weight="700" fill="#D97706">d~p</text><text x="188" y="25" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DC2626">p</text><text x="76" y="72" font-size="9" font-weight="700" fill="#DC2626">d</text><text x="236" y="72" font-size="9" font-weight="700" fill="#DC2626">b</text><text x="216" y="40" font-size="11" font-weight="800" fill="#0284C7">L</text><text x="124" y="112" font-size="10" font-weight="700">α+β</text></svg></div>',
+        ans: '<strong>【图文标准答案】</strong><br>① p 点：L → L+α → β（恰好全反应）→ <strong>β + α<sub>II</sub></strong>；d~p 之间：L → L+α → α<sub>残</sub>+β → <strong>α + β + α<sub>II</sub> + β<sub>II</sub></strong>。<br>② 新相 β 在 α/L 界面形核并<strong>完全包围 α</strong>，后续反应须靠原子穿过固态 β 长程扩散（极慢），快冷残留 α 核心，形成<strong>核心（包心）组织</strong>。<br>③ 共析 γ↔α+β；包析 γ+α↔β；偏晶 L<sub>1</sub>↔δ+L<sub>2</sub>。',
+        ansFig: '<div class="ans-fig"><div class="ans-fig-cap">🎨 答案图解 · 包晶反应 β 包围 α 形成“包心组织”示意图</div><svg viewBox="0 0 480 120" xmlns="http://www.w3.org/2000/svg"><circle cx="96" cy="60" r="46" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/><circle cx="96" cy="60" r="30" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/><circle cx="96" cy="60" r="15" fill="#1D4ED8"/><text x="96" y="64" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">α</text><text x="96" y="42" text-anchor="middle" font-size="8.5" font-weight="800" fill="#B45309">β 包围层</text><text x="96" y="25" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0369A1">液相 L</text><rect x="172" y="18" width="296" height="84" rx="8" fill="#FFFBEB" stroke="#D97706"/><text x="186" y="40" font-size="10.5" font-weight="800" fill="#B45309">为什么包晶反应极难完全？（3 句采分点）</text><text x="186" y="60" font-size="9.5" fill="#1E293B">1. β 在 α 与 L 界面形核并把 α 裹在中间；</text><text x="186" y="77" font-size="9.5" fill="#1E293B">2. 后续反应必须靠原子穿过固态 β 层长程扩散（极慢）；</text><text x="186" y="94" font-size="9.5" font-weight="800" fill="#DC2626">3. 快冷残留未反应 α 核 ⇒ 包心组织 + 包晶偏析！</text></svg></div>' },
+
+      { title: '简答 3（三元等温截面综合 · 15分）', max: 15,
+        body: '参考下方三元等温截面图：<br>① 用三元相律说明单/两/三相区的自由度（5分）；<br>② 用接触法则判断空白三角形与周围细线区各是几相区，三顶点接什么相区（5分）；<br>③ 合金 O 距 α 端 m 长 3cm、距 L 端 n 长 7cm，求 M<sub>α</sub>% 与 M<sub>L</sub>%（5分）。',
+        fig: '<div class="svg-box"><div class="svg-cap">题干附图 · 三元等温截面（空白三角形 + 3cm/7cm 结线）</div><svg viewBox="0 0 320 185" style="max-width:340px;" xmlns="http://www.w3.org/2000/svg"><polygon points="160,16 42,168 278,168" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/><polygon points="160,60 90,146 230,146" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/><line x1="146" y1="56" x2="82" y2="140" stroke="#94A3B8"/><line x1="174" y1="56" x2="238" y2="140" stroke="#94A3B8"/><line x1="94" y1="156" x2="226" y2="156" stroke="#94A3B8"/><line x1="152" y1="58" x2="86" y2="143" stroke="#DC2626" stroke-width="2"/><circle cx="152" cy="58" r="3.2" fill="#0284C7"/><circle cx="106" cy="117" r="3.8" fill="#DC2626"/><circle cx="86" cy="143" r="3.2" fill="#16A34A"/><text x="160" y="120" text-anchor="middle" font-size="9.5" font-weight="800" fill="#DC2626">空白三角形(?)</text><text x="158" y="68" font-size="8.5" font-weight="700" fill="#0284C7">n(L)</text><text x="112" y="120" font-size="8.5" font-weight="800" fill="#DC2626">O</text><text x="66" y="144" font-size="8.5" font-weight="700" fill="#16A34A">m(α)</text><text x="118" y="88" font-size="8.5" font-weight="700">7cm</text><text x="74" y="130" font-size="8.5" font-weight="700">3cm</text></svg></div>',
+        ans: '<strong>【图文标准答案】</strong><br>① 恒温恒压 f=3−P：单相 f=2（面），两相 f=1（结线区），三相 f=0（共轭三角形）。<br>② 细线区为<strong>两相区</strong>，空白三角形为<strong>三相区</strong>，3 顶点各点接触 <strong>3 个单相区</strong>。<br>③ 总长 3+7=10cm，<strong>M<sub>α</sub>% = 7/10 = 70%</strong>，<strong>M<sub>L</sub>% = 3/10 = 30%</strong>！',
+        ansFig: '<div class="ans-fig"><div class="ans-fig-cap">🎨 答案图解 · 3cm / 7cm 杠杆反比一眼不出错</div><svg viewBox="0 0 480 86" xmlns="http://www.w3.org/2000/svg"><line x1="40" y1="36" x2="160" y2="36" stroke="#15803D" stroke-width="5"/><line x1="160" y1="36" x2="440" y2="36" stroke="#0284C7" stroke-width="5"/><circle cx="40" cy="36" r="5" fill="#15803D"/><circle cx="160" cy="36" r="5.5" fill="#DC2626"/><circle cx="440" cy="36" r="5" fill="#0284C7"/><text x="40" y="22" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803D">m (α端)</text><text x="160" y="22" text-anchor="middle" font-size="10" font-weight="800" fill="#DC2626">O (合金点)</text><text x="440" y="22" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0284C7">n (L端)</text><text x="100" y="54" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">3 cm (给右端 L)</text><text x="300" y="54" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284C7">7 cm (给左端 α)</text><text x="240" y="76" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1E293B">M_α = 7/(3+7) = 70%    ｜    M_L = 3/(3+7) = 30%</text></svg></div>' },
+
+      { title: '简答 4（正规溶体曲线与水的 Clapeyron 方程 · 15分）', max: 15,
+        body: '① 写出理想溶体自由能表达式 G<sub>m</sub><sup>ID</sup>（4分）；<br>② 画出并说明正规溶体 I<sub>AB</sub> &lt; 0、= 0、&gt; 0 时的 G<sub>m</sub>–X 曲线特征（6分）；<br>③ 结合下方 <strong>水的 p–T 相图</strong>，推导 Clapeyron 方程并解释 OC 线左倾原因（5分）。',
+        fig: '<div class="svg-box"><div class="svg-cap">题干附图 · 水的单组元 p–T 相图（OC 左倾）</div><svg viewBox="0 0 300 155" style="max-width:320px;" xmlns="http://www.w3.org/2000/svg"><line x1="38" y1="134" x2="280" y2="134" stroke="#334155" stroke-width="1.5"/><line x1="38" y1="134" x2="38" y2="14" stroke="#334155" stroke-width="1.5"/><path d="M50,130 Q100,114 136,92" fill="none" stroke="#1D4ED8" stroke-width="2"/><path d="M136,92 Q194,68 250,26" fill="none" stroke="#0284C7" stroke-width="2"/><line x1="136" y1="92" x2="116" y2="20" stroke="#DC2626" stroke-width="2.2"/><circle cx="136" cy="92" r="3.5" fill="#DC2626"/><text x="142" y="102" font-size="9" font-weight="700" fill="#DC2626">O (三相点)</text><text x="110" y="25" text-anchor="end" font-size="9" font-weight="700" fill="#DC2626">C (OC左倾)</text><text x="72" y="62" font-size="10.5" font-weight="700">冰(固)</text><text x="172" y="54" font-size="10.5" font-weight="700" fill="#0284C7">水(液)</text><text x="206" y="118" font-size="10.5" font-weight="700" fill="#64748B">汽(气)</text></svg></div>',
+        ans: '<strong>【图文标准答案】</strong><br>① <strong>G<sub>m</sub><sup>ID</sup> = X<sub>A</sub><sup>0</sup>G<sub>A</sub> + X<sub>B</sub><sup>0</sup>G<sub>B</sub> + RT(X<sub>A</sub>lnX<sub>A</sub> + X<sub>B</sub>lnX<sub>B</sub>)</strong>。<br>② 正规溶体 3 种曲线直接照下方标准图画！<br>③ 由 G<sub>1</sub>=G<sub>2</sub> ⇒ −S<sub>1</sub>dT+V<sub>1</sub>dp=−S<sub>2</sub>dT+V<sub>2</sub>dp ⇒ <strong>dp/dT = ΔH/(TΔV)</strong>；冰融化 ΔH&gt;0 但 V<sub>水</sub>&lt;V<sub>冰</sub>（ΔV&lt;0），故斜率为负（OC 左倾）。',
+        ansFig: '<div class="ans-fig"><div class="ans-fig-cap">🎨 答案图解 · 正规溶体 I_AB &lt;0 / =0 / &gt;0 三张必画曲线</div><svg viewBox="0 0 560 105" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="12" width="172" height="72" rx="6" fill="#F0FDF4" stroke="#15803D"/><path d="M14,44 Q94,90 174,34" fill="none" stroke="#15803D" stroke-width="2.2"/><text x="94" y="26" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803D">I_AB &lt; 0 (异性相吸)</text><text x="94" y="98" text-anchor="middle" font-size="8.5" fill="#15803D">始终下凹 → 互溶/有序</text><rect x="194" y="12" width="172" height="72" rx="6" fill="#EFF6FF" stroke="#1D4ED8"/><path d="M200,44 Q280,76 360,34" fill="none" stroke="#1D4ED8" stroke-width="2.2"/><text x="280" y="26" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1D4ED8">I_AB = 0 (理想溶体)</text><text x="280" y="98" text-anchor="middle" font-size="8.5" fill="#1D4ED8">T&gt;0 下凹，T=0 直线</text><rect x="380" y="12" width="172" height="72" rx="6" fill="#FEF2F2" stroke="#DC2626"/><path d="M386,44 C412,78 442,38 466,38 C490,38 520,74 546,36" fill="none" stroke="#DC2626" stroke-width="2.2"/><line x1="408" y1="60" x2="524" y2="56" stroke="#1D4ED8" stroke-width="1.4" stroke-dasharray="3,2"/><text x="466" y="26" text-anchor="middle" font-size="9.5" font-weight="800" fill="#DC2626">I_AB &gt; 0 (同类抱团)</text><text x="466" y="98" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DC2626">低温双拐点 → 相分离！</text></svg></div>' },
+
+      { title: '开放题（铝合金铸造 + 3D打印优化 · 20分）', max: 20,
+        body: '某航空铝合金面临“砂型铸造易缩孔热裂”与“3D打印增材制造易偏析”两大难题，请结合相图选材、CALPHAD 与热处理提出完整方案。',
+        ans: '<strong>【20分图文方案】</strong>按下方 4 步工程闭环展开作答，逻辑清晰、直击采分点！',
+        ansFig: '<div class="ans-fig"><div class="ans-fig-cap">🎨 答案图解 · 铝合金铸造 + 增材制造 4 步解题闭环</div><svg viewBox="0 0 540 88" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="12" width="122" height="64" rx="8" fill="#EFF6FF" stroke="#1D4ED8"/><text x="67" y="33" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1D4ED8">① 铸造选材 (5分)</text><text x="67" y="51" text-anchor="middle" font-size="8.4">选共晶/近共晶Al-Si</text><text x="67" y="65" text-anchor="middle" font-size="8.4">缩孔集中/热裂小</text><rect x="140" y="12" width="128" height="64" rx="8" fill="#F0FDF4" stroke="#15803D"/><text x="204" y="33" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803D">② 3D打印模拟(6分)</text><text x="204" y="51" text-anchor="middle" font-size="8.4">Thermo-Calc Scheil</text><text x="204" y="65" text-anchor="middle" font-size="8.4">控凝固温区与偏析</text><rect x="280" y="12" width="124" height="64" rx="8" fill="#FFFBEB" stroke="#D97706"/><text x="342" y="33" text-anchor="middle" font-size="9.5" font-weight="800" fill="#B45309">③ 热处理 (5分)</text><text x="342" y="51" text-anchor="middle" font-size="8.4">均匀化退火去偏析</text><text x="342" y="65" text-anchor="middle" font-size="8.4">+ 时效析出强化相</text><rect x="416" y="12" width="118" height="64" rx="8" fill="#FEF2F2" stroke="#DC2626"/><text x="475" y="33" text-anchor="middle" font-size="9.5" font-weight="800" fill="#DC2626">④ 实验校核(4分)</text><text x="475" y="51" text-anchor="middle" font-size="8.4">DSC + 金相 + 力学</text><text x="475" y="65" text-anchor="middle" font-size="8.4">迭代修正数据库</text></svg></div>' }
+    ]
+  }
+};
+
+let curSet = 1;
+const uMC = { 1:{}, 2:{} };
+const eSc = { 1:{}, 2:{} };
+
+function switchSet(n) {
+  curSet = n;
+  document.getElementById('setBtn1').classList.toggle('active', n === 1);
+  document.getElementById('setBtn2').classList.toggle('active', n === 2);
+  document.getElementById('mockTitle').textContent = MOCK_SETS[n].name;
+  renderMock();
+}
+function resetSet() { uMC[curSet] = {}; eSc[curSet] = {}; renderMock(); }
+
+function renderMock() {
+  const s = MOCK_SETS[curSet];
+  let out = '<div class="card"><div class="card-title"><span>一、选择题（点击选项立即判分）</span><span class="tag">10×2 = 20分</span></div>';
+  s.mc.forEach((m, i) => {
+    out += '<div class="q-card" id="mc-'+i+'"><div class="q-title" style="color:var(--text);">'+m.q+'</div><div class="opt-list">';
+    m.opts.forEach((op, oi) => {
+      let cls = 'opt-btn';
+      const p = uMC[curSet][i];
+      if (p !== undefined) {
+        if (oi === m.ans) cls += ' correct';
+        else if (oi === p && p !== m.ans) cls += ' wrong';
+      }
+      out += '<button class="'+cls+'" onclick="pickMC('+i+','+oi+')">'+op+'</button>';
+    });
+    const showExp = uMC[curSet][i] !== undefined ? ' show' : '';
+    out += '</div><div class="ans-panel'+showExp+'" id="mce-'+i+'"><strong>解析：</strong>'+m.exp+'</div></div>';
+  });
+  out += '</div>';
+
+  out += '<div class="card"><div class="card-title"><span>二、四大简答 + 开放题（点开看「图文标准答案」）</span><span class="tag tag-red">60 + 20 = 80分</span></div>';
+  s.essays.forEach((es, i) => {
+    const pills = es.max === 15 ? [0,5,10,12,15] : [0,8,12,16,20];
+    const pk = eSc[curSet][i];
+    out += '<div class="q-card"><div class="q-title">'+es.title+'</div>' +
+      '<div style="font-size:0.93rem;">'+es.body+'</div>' +
+      (es.fig || '') +
+      '<textarea class="draft" placeholder="可在这里写草稿，或直接在草稿纸上画图，写完点下方按钮对照图文标准答案..."></textarea>' +
+      '<button class="btn-ghost no-print" onclick="toggleAns('+i+', this)">👁 查看图文标准答案</button>' +
+      '<div class="ans-panel" id="esa-'+i+'">' + es.ans + (es.ansFig || '') +
+      '<div class="score-row"><span>本题自评：</span>' +
+      pills.map(v => '<button class="spill '+(pk===v?'picked':'')+'" onclick="setSc('+i+','+v+')">'+v+'分</button>').join('') +
+      '</div></div></div>';
+  });
+  out += '</div>';
+  document.getElementById('quizMount').innerHTML = out;
+  updateScore();
+}
+
+function pickMC(i, oi) { uMC[curSet][i] = oi; renderMock(); }
+function toggleAns(i, btn) {
+  const el = document.getElementById('esa-'+i);
+  const open = el.classList.toggle('show');
+  btn.textContent = open ? '🙈 收起图文答案' : '👁 查看图文标准答案';
+}
+function setSc(i, v) {
+  eSc[curSet][i] = v;
+  const panel = document.getElementById('esa-'+i);
+  panel.querySelectorAll('.spill').forEach(b => b.classList.toggle('picked', b.textContent === v+'分'));
+  updateScore();
+}
+function updateScore() {
+  const s = MOCK_SETS[curSet];
+  let mc = 0, es = 0;
+  s.mc.forEach((m, i) => { if (uMC[curSet][i] === m.ans) mc += 2; });
+  s.essays.forEach((_, i) => { if (eSc[curSet][i] !== undefined) es += eSc[curSet][i]; });
+  document.getElementById('scoreDisp').textContent = '总分：' + (mc + es) + ' / 100';
+  document.getElementById('scoreSub').textContent = '选择：' + mc + '/20 · 主观自评：' + es + '/80';
+}
+
+/* Init */
+applyTheme(); applyFont(); syncDone(); setPb(0); setTr(0); setAl(0); renderMock();
+</script>
+</body>
+</html>
